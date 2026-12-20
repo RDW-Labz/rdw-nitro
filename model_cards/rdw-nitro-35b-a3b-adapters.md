@@ -38,9 +38,20 @@ those for release is pending.
 
 ## LoRA configuration
 
-Rank 64, alpha 128, applied to the language trunk. Training meta for R11: 160 steps, 5,477
-dataset sequences, 57,016,320 trainable parameters, final train loss 0.1464. Base-model tensors
-are unchanged.
+| Adapter | Rank | Alpha | Target modules |
+|---|---|---|---|
+| `r11` trunk | 64 | 128 | language trunk projections |
+| `switch` | 16 | 32 | 7 |
+| `route` | 16 | 32 | 7 |
+| `portable` | 16 | 32 | 7 |
+| `company` | 16 | 32 | 7 |
+| `cuad` | 32 | 64 | 7 |
+
+Training meta for R11: 160 steps, 5,477 dataset sequences, 57,016,320 trainable parameters,
+final train loss 0.1464. Base-model tensors are unchanged.
+
+Note for re-packaging: the adapter configs on disk still point `base_model_name_or_path` at the
+build path (not a Hub id); set it to `Egzakta/Kvark-Sparkle-2.0-35B-A3B` before uploading.
 
 ## Evaluation — internal
 
