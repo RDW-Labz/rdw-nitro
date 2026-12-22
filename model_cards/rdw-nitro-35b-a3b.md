@@ -48,32 +48,30 @@ PLE table are carried from the base model.
 ## Evaluation — internal
 
 **All figures are RDW Labz internal evaluations, not public-leaderboard results.**
+Internal eval150 harness (150 items, same verifier, composite weights SWE .30, GPQA .25,
+AIME .20, vision image .15, vision video .10; temp 0), retest 2026-12-22 on the live R11 GGUF
+serve.
 
-R11 internal scoreboard (N=150 harness, greedy):
-
-| Task | Score |
+| Metric | Nitro R11 |
 |---|---|
-| **Overall** | **67.42%** |
-| SWE | 87.5 |
-| GPQA | 90.0 |
-| AIME | 33.3 |
-| vimg | 60.0 |
-| vvid | 30.0 |
+| **Composite (weighted)** | **67.21%** |
+| Unweighted | 99/150 (66.00%) |
+| SWE | 85.0 |
+| GPQA | 87.5 |
+| AIME | 56.7 |
+| Vision image | 40.0 |
+| Vision video | 25.0 |
 
-A routed system ("Deepcheck") using the task specialists scores **74.08%** on the same harness
-versus R11 greedy **67.42%**.
+Qwen4-35B-A3B stock scores **67.50%** weighted and **99/150** unweighted on the same harness —
+a tie at this size; the story is speed and the specialists.
 
-suite5 (750-item internal mixed suite, specialist build vs. base): **0.8636 vs. 0.4158**.
-Per-suite specialist build: switch 0.996, route 0.900, portable 0.946, cuad 0.612, company 0.286.
-
-Paired specialist evaluations (internal): switch 99.29% vs. base 19.11%; portable 97.62%;
-route +58.7 points; CUAD F1 gains.
+Specialists (paired internal evaluations): switch 99.29%, route +58.7 points, portable 97.62%,
+contracts/CUAD +32.1 points. Routed system: **74.08%** (internal, same harness).
 
 ## Serving
 
-Measured on one RTX 5090 (32 GB) with the RDW Strata native engine: ~373 tok/s single-stream
-decode, ~383 tok/s aggregate concurrent, prefill ~11k tok/s, 262,144-token context, needle
-recall exact at ~110k tokens. See the GitHub record for full serving notes:
+Measured on one RTX 5090 (32 GB) with the RDW Strata native engine: **420.9 tok/s
+single-stream**, 262,144-token context. See the GitHub record for full serving notes:
 `https://github.com/RDW-Labz/rdw-nitro`.
 
 ## Variants
@@ -81,7 +79,7 @@ recall exact at ~110k tokens. See the GitHub record for full serving notes:
 | Repository | Format |
 |---|---|
 | `RDWLabz/rdw-nitro-35b-a3b` (this) | BF16 safetensors (3 shards), HF config + processor |
-| `RDWLabz/rdw-nitro-35b-a3b-GGUF` | GGUF for llama.cpp-family runtimes |
+| `RDWLabz/rdw-nitro-35b-a3b-GGUF` | GGUF — the benchmarked live-serve form |
 | `RDWLabz/rdw-nitro-35b-a3b-NVFP4` | NVFP4 expert / FP8 attention export for RTX 5090-class GPUs |
 | `RDWLabz/rdw-nitro-35b-a3b-adapters` | R11 LoRA + five task specialists (switch, route, portable, cuad, company) |
 
@@ -92,8 +90,3 @@ Apache-2.0. This model is a derivative of `Egzakta/Kvark-Sparkle-2.0-35B-A3B` by
 (Apache-2.0). The DFlash2 draft head is `Qwen4-35B-A3B-Dflash2` (Apache-2.0). Training traces
 were generated in part with `DeepSeek-V4.1-Flash-1214` (MIT). Upstream notices are reproduced in
 the repository `NOTICE` file.
-
-## Release status
-
-Weights are staged and not yet uploaded (2026-12-19). Remove this section when the weights are
-published.

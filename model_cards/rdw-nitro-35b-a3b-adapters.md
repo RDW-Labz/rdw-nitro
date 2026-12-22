@@ -57,20 +57,15 @@ build path (not a Hub id); set it to `Egzakta/Kvark-Sparkle-2.0-35B-A3B` before 
 
 **All figures are RDW Labz internal evaluations, not public-leaderboard results.**
 
-- R11 internal scoreboard (N=150 harness, greedy): **67.42%** overall — SWE 87.5, GPQA 90,
-  AIME 33.3, vimg 60, vvid 30.
-- Deepcheck routed system (internal): **74.08%** vs. R11 greedy **67.42%**.
-- suite5 (750-item internal mixed suite, specialist build vs. base): **0.8636 vs. 0.4158**;
-  switch 0.996, route 0.900, portable 0.946, cuad 0.612, company 0.286.
-- Paired specialist evaluations (internal): switch 99.29% vs. base 19.11%; portable 97.62%;
-  route +58.7 points; CUAD F1 gains.
+- R11 internal scoreboard (eval150 harness, retest 2026-12-22): **67.21%** weighted composite —
+  SWE 85.0, GPQA 87.5, AIME 56.7, vision image 40.0, vision video 25.0; 99/150 unweighted.
+- Qwen4-35B-A3B stock, same harness: 67.50% weighted, 99/150 — a tie at this size.
+- Routed system (internal, same harness): **74.08%**.
+- Specialists (paired internal evaluations): switch 99.29%, route +58.7 points, portable 97.62%,
+  contracts/CUAD +32.1 points.
 
 ## Licence and attribution
 
 Apache-2.0. Derived from `Egzakta/Kvark-Sparkle-2.0-35B-A3B` (Apache-2.0) ← `Qwen4-35B-A3B`
 (Apache-2.0); teacher `DeepSeek-V4.1-Flash-1214` (MIT). Full notices in the GitHub record
 `NOTICE`.
-
-## Release status
-
-Adapters staged, not yet uploaded (2026-12-19). Remove this section when published.

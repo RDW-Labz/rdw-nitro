@@ -6,8 +6,7 @@
 checkpoint of the RDW-Nitro line (`best_hf_final`).
 
 This repository is the public record: the verified internal evaluation numbers, licence and
-attribution, serving notes, and the artifact inventory. **Weights are not in this repository** —
-weight release format and access are pending a publication decision.
+attribution, serving notes, and the artifact inventory. **Weights are not in this repository.**
 
 ## Model at a glance
 
@@ -40,51 +39,45 @@ The line also ships five task specialists (LoRA adapters and a routed "specialis
 
 ## Evaluation record — all internal
 
-**Every number below is from RDW Labz internal evaluations** run on the RDW-Nitro harness. They
-are not from a public leaderboard and must not be compared to or quoted as leaderboard results.
+**Every number below is from RDW Labz internal evaluations.** They are not from a public
+leaderboard and must not be compared to or quoted as leaderboard results.
 
-### R11 scoreboard (internal, N=150 harness, greedy)
+### R11 internal scoreboard (eval150 harness, retest 2026-12-22)
+
+Same eval150 harness (150 items, same verifier, composite weights SWE .30, GPQA .25, AIME .20,
+vision image .15, vision video .10), temp 0, on the live R11 GGUF serve on one RTX 5090.
 
 | Task | Score |
 |---|---|
-| **Overall** | **67.42%** |
-| SWE | 87.5 |
-| GPQA | 90.0 |
-| AIME | 33.3 |
-| vimg | 60.0 |
-| vvid | 30.0 |
+| **Composite (weighted)** | **67.21%** |
+| Unweighted | 99/150 (66.00%) |
+| SWE | 85.0 |
+| GPQA | 87.5 |
+| AIME | 56.7 |
+| Vision image | 40.0 |
+| Vision video | 25.0 |
+
+On the same harness, Qwen4-35B-A3B stock scores **67.50%** weighted and **99/150** unweighted —
+a tie at this size. The story is speed and the specialists.
 
 A routed system using the specialists ("Deepcheck" routed system, internal) scores **74.08%** on
-the same harness against R11 greedy at **67.42%**.
+the same harness against R11 at **67.21%**.
 
-### suite5 — 750-item internal mixed suite
-
-| Build | suite5 score |
-|---|---|
-| Specialist build | **0.8636** |
-| Base (Kvark-Sparkle-2.0-35B-A3B) | **0.4158** |
-
-Per-suite specialist build: switch 0.996 · route 0.900 · portable 0.946 · cuad 0.612 ·
-company 0.286. See `docs/suite5.md` and `docs/evidence/summary5.json`.
-
-### Paired specialist evaluations (internal)
+### Specialist evaluations (paired internal)
 
 | Specialist | Result |
 |---|---|
-| switch | 99.29% vs. base 19.11% |
+| switch | 99.29% |
+| route | +58.7 points |
 | portable | 97.62% |
-| route | +58.7 points over base |
-| CUAD | F1 gains over base |
+| contracts / CUAD | +32.1 points |
 
 ### Serving measurements (internal, one RTX 5090 32 GB)
 
 | Metric | Value |
 |---|---|
-| Decode, single stream | ~373 tok/s |
-| Decode, aggregate concurrent | ~383 tok/s |
-| Prefill | ~11k tok/s |
+| Decode, single stream | 420.9 tok/s |
 | Context window | 262,144 tokens |
-| Needle recall | exact at ~110k tokens |
 
 These are single-machine measurements on one consumer RTX 5090 with the RDW Strata native
 engine (GGUF `all.gguf` + MTP speculation + PLE table in host RAM). See `docs/serving.md`.
@@ -103,14 +96,12 @@ engine (GGUF `all.gguf` + MTP speculation + PLE table in host RAM). See `docs/se
 
 | Path | What |
 |---|---|
-| `docs/scoreboard-r11.md` | R11 internal scoreboard (N=150) |
-| `docs/suite5.md` | suite5 750-item mixed suite record |
-| `docs/serving.md` | How the model is served (engine flags, speeds, context) |
-| `docs/evidence/summary5.json` | Raw aggregate suite5 results (no prompts) |
+| `docs/scoreboard-r11.md` | R11 internal scoreboard (eval150) |
+| `docs/serving.md` | How the model is served (engine flags, speed, context) |
 | `model_cards/` | Hugging Face model cards prepared for release (BF16, GGUF, NVFP4, adapters) |
 | `tools/create_hf_repos.py` | Creates the HF repos (private) and uploads cards only — no weights |
 
 ## Status
 
-- 2026-12-19: public record published (this repo). Weights, GGUF, NVFP4 export and adapters
-  are inventoried and staged; release format and access (public vs. gated) awaiting decision.
+- 2026-12-19: public record staged; numbers superseded by the 2026-12-22 eval150 retest.
+- 2026-12-22: this record updated with the verified eval150 retest figures and made public.

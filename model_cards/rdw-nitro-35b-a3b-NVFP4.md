@@ -40,18 +40,17 @@ RDW Labz's fine-tune of
 
 **All figures are RDW Labz internal evaluations, not public-leaderboard results.**
 
-- R11 internal scoreboard (N=150 harness, greedy): **67.42%** overall — SWE 87.5, GPQA 90,
-  AIME 33.3, vimg 60, vvid 30.
-- Deepcheck routed system (internal): **74.08%** vs. R11 greedy **67.42%**.
-- suite5 (750-item internal mixed suite, specialist build vs. base): **0.8636 vs. 0.4158**;
-  switch 0.996, route 0.900, portable 0.946, cuad 0.612, company 0.286.
-- Paired specialist evaluations (internal): switch 99.29% vs. base 19.11%; portable 97.62%;
-  route +58.7 points; CUAD F1 gains.
+- R11 internal scoreboard (eval150 harness, retest 2026-12-22): **67.21%** weighted composite —
+  SWE 85.0, GPQA 87.5, AIME 56.7, vision image 40.0, vision video 25.0; 99/150 unweighted.
+- Qwen4-35B-A3B stock, same harness: 67.50% weighted, 99/150 — a tie at this size.
+- Routed system (internal, same harness): **74.08%**.
+- Specialists (paired internal evaluations): switch 99.29%, route +58.7 points, portable 97.62%,
+  contracts/CUAD +32.1 points.
 
 ## Serving
 
-Measured on one RTX 5090 (32 GB): ~373 tok/s single-stream decode, ~383 tok/s aggregate
-concurrent, prefill ~11k tok/s, 262,144-token context, needle recall exact at ~110k tokens.
+Measured on one RTX 5090 (32 GB) with the R11 GGUF serve: **420.9 tok/s single-stream**,
+262,144-token context.
 
 ## Licence note
 
@@ -62,4 +61,4 @@ notice is not consistent with Apache-2.0 publication and must be resolved before
 
 ## Release status
 
-Files staged, not yet uploaded (2026-12-19). Remove this section when published.
+Staged, not published (2026-12-22). Not part of this release.
