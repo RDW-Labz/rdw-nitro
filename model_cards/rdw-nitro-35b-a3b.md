@@ -79,7 +79,7 @@ single-stream**, 262,144-token context. See the GitHub record for full serving n
 | Repository | Format |
 |---|---|
 | `RDWLabz/rdw-nitro-35b-a3b` (this) | BF16 safetensors (3 shards), HF config + processor |
-| `RDWLabz/rdw-nitro-35b-a3b-GGUF` | GGUF — the benchmarked live-serve form |
+| `RDWLabz/rdw-nitro-35b-a3b-GGUF` | GGUF — the R11 release form |
 | `RDWLabz/rdw-nitro-35b-a3b-NVFP4` | NVFP4 expert / FP8 attention export for RTX 5090-class GPUs |
 | `RDWLabz/rdw-nitro-35b-a3b-adapters` | R11 LoRA + five task specialists (switch, route, portable, cuad, company) |
 

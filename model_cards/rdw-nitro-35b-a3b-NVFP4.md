@@ -49,7 +49,7 @@ RDW Labz's fine-tune of
 
 ## Serving
 
-Measured on one RTX 5090 (32 GB) with the R11 GGUF serve: **420.9 tok/s single-stream**,
+Measured on one RTX 5090 (32 GB) with the live R11 serve: **420.9 tok/s single-stream**,
 262,144-token context.
 
 ## Licence note

@@ -18,8 +18,9 @@ tags:
 
 GGUF release of **RDW-Nitro-35B-A3B** R11, RDW Labz's fine-tune of
 [`Egzakta/Kvark-Sparkle-2.0-35B-A3B`](https://huggingface.co/Egzakta/Kvark-Sparkle-2.0-35B-A3B)
-(Apache-2.0). This is the form benchmarked on the 2026-12-22 retest: the R11 GGUF served on one
-RTX 5090 with RDW Labz's Strata native engine (MTP speculation, PLE table in host RAM).
+(Apache-2.0). This is the R11 GGUF release form (native5 layout). The 2026-12-22 eval150 retest
+was run against the live R11 serve on one RTX 5090 with RDW Labz's Strata native engine (GGUF
+layout, MTP speculation, PLE table in host RAM).
 
 ## Files
 
@@ -48,7 +49,7 @@ packaging.
 **All figures below are RDW Labz internal evaluations, not public-leaderboard results.**
 Evaluated on the internal eval150 harness: 150 items, same verifier, composite weights
 SWE .30, GPQA .25, AIME .20, vision image .15, vision video .10; temp 0. Retest 2026-12-22 on
-the live R11 GGUF serve; deterministic (byte-identical to the 2026-12-19 run).
+the live R11 serve; deterministic (byte-identical to the 2026-12-19 run).
 
 | Metric | Nitro R11 |
 |---|---|

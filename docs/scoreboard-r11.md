@@ -4,7 +4,7 @@
 > (150 items). They are not public-leaderboard scores and are not directly comparable to any
 > third-party benchmark table.
 
-## R11 (checkpoint `best_hf_final`, GGUF serve on one RTX 5090)
+## R11 (checkpoint `best_hf_final`, live serve on one RTX 5090)
 
 Retest 2026-12-22, temp 0, pure R11 lane; deterministic (byte-identical to the 2026-12-19 run).
 

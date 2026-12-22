@@ -45,7 +45,7 @@ leaderboard and must not be compared to or quoted as leaderboard results.
 ### R11 internal scoreboard (eval150 harness, retest 2026-12-22)
 
 Same eval150 harness (150 items, same verifier, composite weights SWE .30, GPQA .25, AIME .20,
-vision image .15, vision video .10), temp 0, on the live R11 GGUF serve on one RTX 5090.
+vision image .15, vision video .10), temp 0, on the live R11 serve on one RTX 5090.
 
 | Task | Score |
 |---|---|
