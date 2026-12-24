@@ -62,10 +62,10 @@
   {
    "name": "GPQA Diamond",
    "n": 198,
-   "metric": "exact_match (explicit answer-line prompt, greedy)",
-   "score": 0.7121212121212122,
-   "setting": "reasoning xhigh",
-   "note": "Explicit prompt asking for final line \"The answer is (X)\"; 141/198. Earlier lm-eval CoT prompt with flexible-extract scored 62.12% (strict 0.0 due phrase mismatch)."
+   "metric": "majority@8 (avg@8 71.65%)",
+   "score": 0.8131313131313131,
+   "setting": "reasoning xhigh, temp 0.7, top_p 0.95",
+   "note": "Explicit answer-line prompt; majority of 8 samples 161/198 = 81.31%; avg@8 71.65%; greedy xhigh 71.21% (141/198); lm-eval CoT prompt flexible-extract 62.12%."
   },
   {
    "name": "AIME 2025",
