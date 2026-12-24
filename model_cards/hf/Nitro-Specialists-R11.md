@@ -20,6 +20,14 @@ tags:
 
 # Nitro specialist catalog · R11
 
+![Nitro Specialists R11 banner](https://huggingface.co/RDWLabz/Nitro-Specialists-R11/resolve/main/assets/banner.gif)
+
+[![licence](https://img.shields.io/badge/licence-RDW%20Commercial%201.0-3fb950?style=flat-square)](https://huggingface.co/RDWLabz/Nitro-Specialists-R11/blob/main/LICENSE)
+[![lanes](https://img.shields.io/badge/lanes-switch%20%C2%B7%20route%20%C2%B7%20portable-58a6ff?style=flat-square)](#contents)
+[![switch](https://img.shields.io/badge/skill%20switch-100-3fb950?style=flat-square)](#routing-and-results--18-december-2026)
+[![bench2](https://img.shields.io/badge/bench2-4%2F4-3fb950?style=flat-square)](#lane-results-from-the-24-december-2026-bench2-screen)
+[![upstream](https://img.shields.io/badge/upstream-Apache--2.0-6e7781?style=flat-square)](https://huggingface.co/RDWLabz/Nitro-Specialists-R11/blob/main/LICENSE-APACHE-2.0)
+
 The specialist layer for **RDW-Nitro-35B-A3B (R11)**, RDW Labz's fine-tune of
 [`Egzakta/Kvark-Sparkle-2.0-35B-A3B`](https://huggingface.co/Egzakta/Kvark-Sparkle-2.0-35B-A3B)
 (Apache-2.0). This repository is the public catalog and routing record. **No adapter files or
@@ -120,12 +128,12 @@ for the routed system (internal, self-reported):
 
 ## Licence and attribution
 
-**RDW Commercial License 1.0.** Copyright 2026 RDW Labz (rDW, LLC). Free for research and for organizations under USD 10,000,000 annual revenue; a paid commercial license is required above that threshold or for hosted / model-as-a-service use. Contact RDW, LLC at jmacluer@gmail.com. Full terms: [`LICENSE`](./LICENSE).
+**RDW Commercial License 1.0.** Copyright 2026 RDW Labz (rDW, LLC). Free for research and for organizations under USD 10,000,000 annual revenue; a paid commercial license is required above that threshold or for hosted / model-as-a-service use. Contact RDW, LLC at jmacluer@gmail.com. Full terms: [`LICENSE`](https://huggingface.co/RDWLabz/Nitro-Specialists-R11/blob/main/LICENSE).
 
-Upstream portions remain Apache-2.0 — see [`LICENSE-APACHE-2.0`](./LICENSE-APACHE-2.0) and [`NOTICE`](./NOTICE).
+Upstream portions remain Apache-2.0 — see [`LICENSE-APACHE-2.0`](https://huggingface.co/RDWLabz/Nitro-Specialists-R11/blob/main/LICENSE-APACHE-2.0) and [`NOTICE`](https://huggingface.co/RDWLabz/Nitro-Specialists-R11/blob/main/NOTICE).
 
 Derived from `Egzakta/Kvark-Sparkle-2.0-35B-A3B` (Apache-2.0) ← `Qwen4-35B-A3B` (Apache-2.0);
 teacher `DeepSeek-V4.1-Flash-1214` (MIT); DFlash2 head `Qwen4-35B-A3B-Dflash2` (Apache-2.0).
-Upstream notices are reproduced in [`NOTICE`](./NOTICE); Apache-2.0 text in [`LICENSE-APACHE-2.0`](./LICENSE-APACHE-2.0).
+Upstream notices are reproduced in [`NOTICE`](https://huggingface.co/RDWLabz/Nitro-Specialists-R11/blob/main/NOTICE); Apache-2.0 text in [`LICENSE-APACHE-2.0`](https://huggingface.co/RDWLabz/Nitro-Specialists-R11/blob/main/LICENSE-APACHE-2.0).
 
 GitHub record: https://github.com/RDW-Labz/rdw-nitro

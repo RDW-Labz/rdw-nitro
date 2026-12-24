@@ -23,6 +23,14 @@ tags:
 
 # RDW Nitro 35B-A3B · R11
 
+![RDW-Nitro 35B-A3B R11 banner](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/resolve/main/assets/banner.gif)
+
+[![licence](https://img.shields.io/badge/licence-RDW%20Commercial%201.0-3fb950?style=flat-square)](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/LICENSE)
+[![params](https://img.shields.io/badge/params-35B%20total%20%C2%B7%203B%20active-58a6ff?style=flat-square)](#model-details)
+[![decode](https://img.shields.io/badge/decode-420.9%20tok%2Fs-3fb950?style=flat-square)](#serving)
+[![context](https://img.shields.io/badge/context-262%2C144-8b949e?style=flat-square)](#model-details)
+[![upstream](https://img.shields.io/badge/upstream-Apache--2.0-6e7781?style=flat-square)](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/LICENSE-APACHE-2.0)
+
 **RDW-Nitro-35B-A3B (R11)** is RDW Labz's fine-tune of
 [`Egzakta/Kvark-Sparkle-2.0-35B-A3B`](https://huggingface.co/Egzakta/Kvark-Sparkle-2.0-35B-A3B)
 (Apache-2.0), a 35B-total / 3B-active sparse MoE Qwen4 model with a 27-layer vision encoder.
@@ -30,6 +38,8 @@ This repository is the public model card and evaluation record for R11. **No wei
 here.**
 
 ## Results at a glance
+
+![bench2 screen](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/resolve/main/assets/bench2-results.gif)
 
 | What | Result | Measurement |
 |---|---|---|
@@ -287,15 +297,15 @@ speculative decoding and selected adapters.
 
 ## Licence and attribution
 
-**RDW Commercial License 1.0.** Copyright 2026 RDW Labz (rDW, LLC). Free for research and for organizations under USD 10,000,000 annual revenue; a paid commercial license is required above that threshold or for hosted / model-as-a-service use. Contact RDW, LLC at jmacluer@gmail.com. Full terms: [`LICENSE`](./LICENSE).
+**RDW Commercial License 1.0.** Copyright 2026 RDW Labz (rDW, LLC). Free for research and for organizations under USD 10,000,000 annual revenue; a paid commercial license is required above that threshold or for hosted / model-as-a-service use. Contact RDW, LLC at jmacluer@gmail.com. Full terms: [`LICENSE`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/LICENSE).
 
-Upstream portions remain Apache-2.0 — see [`LICENSE-APACHE-2.0`](./LICENSE-APACHE-2.0) and [`NOTICE`](./NOTICE).
+Upstream portions remain Apache-2.0 — see [`LICENSE-APACHE-2.0`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/LICENSE-APACHE-2.0) and [`NOTICE`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/NOTICE).
 
 - This model is a derivative of `Egzakta/Kvark-Sparkle-2.0-35B-A3B` by Egzakta AI Lab / KVARK
   (Apache-2.0), itself a derivative of `Qwen4-35B-A3B` by the Qwen Team, Alibaba Group
   (Apache-2.0).
 - DFlash2 speculative draft head: `Qwen4-35B-A3B-Dflash2` (Apache-2.0).
 - Training traces were generated in part with `DeepSeek-V4.1-Flash-1214` (MIT).
-- Upstream notices are reproduced in [`NOTICE`](./NOTICE); Apache-2.0 text in [`LICENSE-APACHE-2.0`](./LICENSE-APACHE-2.0).
+- Upstream notices are reproduced in [`NOTICE`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/NOTICE); Apache-2.0 text in [`LICENSE-APACHE-2.0`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/LICENSE-APACHE-2.0).
 
 GitHub record: https://github.com/RDW-Labz/rdw-nitro

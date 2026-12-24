@@ -1,5 +1,13 @@
 # RDW-Nitro-35B-A3B
 
+![RDW-Nitro 35B-A3B R11](docs/assets/banner-nitro.gif)
+
+[![licence](https://img.shields.io/badge/licence-RDW%20Commercial%201.0-3fb950?style=flat-square)](LICENSE)
+[![params](https://img.shields.io/badge/params-35B%20total%20%C2%B7%203B%20active-58a6ff?style=flat-square)](#model-at-a-glance)
+[![decode](https://img.shields.io/badge/decode-420.9%20tok%2Fs-3fb950?style=flat-square)](#serving-measurements-internal-one-rtx-5090-32-gb)
+[![context](https://img.shields.io/badge/context-262%2C144-8b949e?style=flat-square)](#model-at-a-glance)
+[![upstream](https://img.shields.io/badge/upstream-Apache--2.0-6e7781?style=flat-square)](LICENSE-APACHE-2.0)
+
 **RDW-Nitro-35B-A3B (R11)** is RDW Labz's fine-tune of
 [Egzakta/Kvark-Sparkle-2.0-35B-A3B](https://huggingface.co/Egzakta/Kvark-Sparkle-2.0-35B-A3B)
 (Apache-2.0) — a 35B-total / 3B-active sparse MoE Qwen4 model. The R11 checkpoint is the best
@@ -7,6 +15,25 @@ checkpoint of the RDW-Nitro line (`best_hf_final`).
 
 This repository is the public record: the verified internal evaluation numbers, licence and
 attribution, serving notes, and the artifact inventory. **Weights are not in this repository.**
+
+## Results at a glance
+
+| What | Result | Measurement |
+|---|---|---|
+| Live Hybrid replay | **87.76 / 100** weighted by example (75.81 lane average) | 450-case internal replay, 18 Dec 2026 |
+| Peer scorecard | **91.11 / 100** equal-domain composite, 81/90 correct | 90-case three-domain comparison, 18 Dec 2026 |
+| eval150 | **67.21%** weighted, **99/150** | Internal harness, 22 Dec 2026; stock Qwen4-35B-A3B 67.50%, 99/150 |
+| Specialist-routed system | **74.08%** vs 67.21% R11 greedy | Same eval150 harness |
+| bench2 screen | **27/28** semantic category-routed; 25/28 default | Internal 28-task screen, 24 Dec 2026 |
+| Decode speed | **420.9 tok/s** single-stream | One RTX 5090 (32 GB), RDW Strata native Rust engine, 262,144-token context |
+
+All figures are RDW Labz internal measurements, not public-leaderboard results.
+
+![bench2 screen](docs/assets/bench2-results.gif)
+
+**Recommended runtime:** the RDW Strata native Rust engine (`rdwqwen4`, RDW Hybrid stack) with the vision encoder and task-specialist banks loaded. See
+[RDWLabz/RDW-Hybrid](https://huggingface.co/RDWLabz/RDW-Hybrid) and
+[RDWLabz/Nitro-Specialists-R11](https://huggingface.co/RDWLabz/Nitro-Specialists-R11).
 
 ## Model at a glance
 
@@ -23,7 +50,7 @@ attribution, serving notes, and the artifact inventory. **Weights are not in thi
 | Extra heads | Multi-Token Prediction (MTP); DFlash2 speculative draft head (`RDW-Nitro-35B-A3B-DFlash2`, Apache-2.0) |
 | Context (served) | 262,144 tokens |
 | Teacher (training data) | DeepSeek-V4.1-Flash-1214 (MIT) |
-| Licence | Apache-2.0 (see `NOTICE` for upstream attribution) |
+| Licence | RDW Commercial License 1.0 (upstream portions Apache-2.0; see `LICENSE`, `LICENSE-APACHE-2.0`, `NOTICE`) |
 
 ## What changed vs. the base
 
@@ -102,7 +129,9 @@ engine (GGUF `all.gguf` + MTP speculation + PLE table in host RAM). See `docs/se
 | `docs/scoreboard-r11.md` | R11 internal scoreboard (eval150) |
 | `docs/serving.md` | How the model is served (engine flags, speed, context) |
 | `model_cards/` | Hugging Face model cards prepared for release (BF16, GGUF, NVFP4, adapters) |
-| `tools/create_hf_repos.py` | Creates the HF repos (private) and uploads cards only — no weights |
+| `tools/publish_hf_cards.py` | Pushes model cards + licence files to the live HF repos |
+| `tools/create_hf_repos.py` | Creates HF repos (private) and uploads cards only — no weights |
+| `model_cards/hf/` | Live HF cards for Nitro-35B-A3B-R11, Nitro-Specialists-R11, RDW-Hybrid |
 
 ## Status
 

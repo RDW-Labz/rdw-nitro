@@ -21,9 +21,9 @@ import urllib.request
 from pathlib import Path
 
 REPOS = {
-    "Nitro-35B-A3B-R11": "model_cards/hf/Nitro-35B-A3B-R11.md",
-    "Nitro-Specialists-R11": "model_cards/hf/Nitro-Specialists-R11.md",
-    "RDW-Hybrid": "model_cards/hf/RDW-Hybrid.md",
+    "Nitro-35B-A3B-R11": ("model_cards/hf/Nitro-35B-A3B-R11.md", ["banner-nitro.gif", "bench2-results.gif", "bench2-results.png"]),
+    "Nitro-Specialists-R11": ("model_cards/hf/Nitro-Specialists-R11.md", ["banner-specialists.gif"]),
+    "RDW-Hybrid": ("model_cards/hf/RDW-Hybrid.md", ["banner-hybrid.gif"]),
 }
 ORG = "RDWLabz"
 
@@ -74,7 +74,7 @@ def main() -> int:
     print(f"signed in as: {who.get('name')} (orgs: {[o.get('name') for o in who.get('orgs', [])]})")
 
     root = Path(__file__).resolve().parent.parent
-    for name, card_rel in REPOS.items():
+    for name, (card_rel, asset_names) in REPOS.items():
         if only and name not in only:
             continue
         repo_id = f"{args.org}/{name}"
@@ -83,7 +83,8 @@ def main() -> int:
             print(f"MISSING card: {card}")
             return 1
         files = [(card, "README.md"), (root / "LICENSE", "LICENSE"), (root / "LICENSE-APACHE-2.0", "LICENSE-APACHE-2.0"), (root / "NOTICE", "NOTICE")]
-        print(f"{repo_id}: upload README.md, LICENSE, LICENSE-APACHE-2.0, NOTICE (public={args.public})")
+        files += [(root / "docs/assets" / a, "assets/" + a) for a in asset_names]
+        print(f"{repo_id}: upload README.md, LICENSE, LICENSE-APACHE-2.0, NOTICE, assets ({len(asset_names)}) (public={args.public})")
         if args.dry_run:
             continue
         for src, dst in files:

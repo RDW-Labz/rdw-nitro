@@ -17,6 +17,14 @@ tags:
 
 # RDW Hybrid · RDWQwen4
 
+![RDW Hybrid RDWQwen4 banner](https://huggingface.co/RDWLabz/RDW-Hybrid/resolve/main/assets/banner.gif)
+
+[![licence](https://img.shields.io/badge/licence-RDW%20Commercial%201.0-3fb950?style=flat-square)](https://huggingface.co/RDWLabz/RDW-Hybrid/blob/main/LICENSE)
+[![engine](https://img.shields.io/badge/engine-rev%209b16cd6-58a6ff?style=flat-square)](#stack)
+[![decode](https://img.shields.io/badge/decode-420.9%20tok%2Fs-3fb950?style=flat-square)](#measured-performance)
+[![context](https://img.shields.io/badge/context-262%2C144-8b949e?style=flat-square)](#stack)
+[![vision](https://img.shields.io/badge/vision-Lens%20updates-3fb950?style=flat-square)](#stack)
+
 Public engine integration record for the **RDW Strata native Rust engine** (`rdwqwen4`, RDW Hybrid
 stack), Rust revision `9b16cd6`, tested with RDW-Nitro-35B-A3B R11 on one RTX 5090. This repository
 contains documentation only: **no engine binary and no model checkpoint are hosted here.**
@@ -87,14 +95,14 @@ decoding and selected adapters. They are not a standalone checkpoint guarantee.
 
 ## Licence and attribution
 
-**RDW Commercial License 1.0.** Copyright 2026 RDW Labz (rDW, LLC). Free for research and for organizations under USD 10,000,000 annual revenue; a paid commercial license is required above that threshold or for hosted / model-as-a-service use. Contact RDW, LLC at jmacluer@gmail.com. Full terms: [`LICENSE`](./LICENSE).
+**RDW Commercial License 1.0.** Copyright 2026 RDW Labz (rDW, LLC). Free for research and for organizations under USD 10,000,000 annual revenue; a paid commercial license is required above that threshold or for hosted / model-as-a-service use. Contact RDW, LLC at jmacluer@gmail.com. Full terms: [`LICENSE`](https://huggingface.co/RDWLabz/RDW-Hybrid/blob/main/LICENSE).
 
-Upstream portions remain Apache-2.0 — see [`LICENSE-APACHE-2.0`](./LICENSE-APACHE-2.0) and [`NOTICE`](./NOTICE).
+Upstream portions remain Apache-2.0 — see [`LICENSE-APACHE-2.0`](https://huggingface.co/RDWLabz/RDW-Hybrid/blob/main/LICENSE-APACHE-2.0) and [`NOTICE`](https://huggingface.co/RDWLabz/RDW-Hybrid/blob/main/NOTICE).
 
 Keep the upstream engine licence, model notices and integration requirements attached to their
 respective artifacts. Model lineage: `Egzakta/Kvark-Sparkle-2.0-35B-A3B` (Apache-2.0) ←
 `Qwen4-35B-A3B` (Apache-2.0); DFlash2 head `Qwen4-35B-A3B-Dflash2` (Apache-2.0); teacher
-`DeepSeek-V4.1-Flash-1214` (MIT). Upstream notices are in [`NOTICE`](./NOTICE); Apache-2.0 text
-in [`LICENSE-APACHE-2.0`](./LICENSE-APACHE-2.0).
+`DeepSeek-V4.1-Flash-1214` (MIT). Upstream notices are in [`NOTICE`](https://huggingface.co/RDWLabz/RDW-Hybrid/blob/main/NOTICE); Apache-2.0 text
+in [`LICENSE-APACHE-2.0`](https://huggingface.co/RDWLabz/RDW-Hybrid/blob/main/LICENSE-APACHE-2.0).
 
 GitHub record: https://github.com/RDW-Labz/rdw-nitro
