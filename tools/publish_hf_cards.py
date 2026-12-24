@@ -82,8 +82,8 @@ def main() -> int:
         if not card.is_file():
             print(f"MISSING card: {card}")
             return 1
-        files = [(card, "README.md"), (root / "LICENSE", "LICENSE"), (root / "NOTICE", "NOTICE")]
-        print(f"{repo_id}: upload README.md, LICENSE, NOTICE (public={args.public})")
+        files = [(card, "README.md"), (root / "LICENSE", "LICENSE"), (root / "LICENSE-APACHE-2.0", "LICENSE-APACHE-2.0"), (root / "NOTICE", "NOTICE")]
+        print(f"{repo_id}: upload README.md, LICENSE, LICENSE-APACHE-2.0, NOTICE (public={args.public})")
         if args.dry_run:
             continue
         for src, dst in files:

@@ -1,5 +1,7 @@
 ---
-license: apache-2.0
+license: other
+license_name: rdw-commercial-1.0
+license_link: https://huggingface.co/RDWLabz/RDW-Hybrid/blob/main/LICENSE
 language:
   - en
 tags:
@@ -85,12 +87,14 @@ decoding and selected adapters. They are not a standalone checkpoint guarantee.
 
 ## Licence and attribution
 
-Apache-2.0. Copyright 2026 RDW Labz (rDW, LLC).
+**RDW Commercial License 1.0.** Copyright 2026 RDW Labz (rDW, LLC). Free for research and for organizations under USD 10,000,000 annual revenue; a paid commercial license is required above that threshold or for hosted / model-as-a-service use. Contact RDW, LLC at jmacluer@gmail.com. Full terms: [`LICENSE`](./LICENSE).
+
+Upstream portions remain Apache-2.0 — see [`LICENSE-APACHE-2.0`](./LICENSE-APACHE-2.0) and [`NOTICE`](./NOTICE).
 
 Keep the upstream engine licence, model notices and integration requirements attached to their
 respective artifacts. Model lineage: `Egzakta/Kvark-Sparkle-2.0-35B-A3B` (Apache-2.0) ←
 `Qwen4-35B-A3B` (Apache-2.0); DFlash2 head `Qwen4-35B-A3B-Dflash2` (Apache-2.0); teacher
-`DeepSeek-V4.1-Flash-1214` (MIT). Upstream notices are in [`NOTICE`](./NOTICE); licence text in
-[`LICENSE`](./LICENSE).
+`DeepSeek-V4.1-Flash-1214` (MIT). Upstream notices are in [`NOTICE`](./NOTICE); Apache-2.0 text
+in [`LICENSE-APACHE-2.0`](./LICENSE-APACHE-2.0).
 
 GitHub record: https://github.com/RDW-Labz/rdw-nitro

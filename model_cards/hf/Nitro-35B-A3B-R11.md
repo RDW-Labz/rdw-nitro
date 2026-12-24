@@ -1,5 +1,7 @@
 ---
-license: apache-2.0
+license: other
+license_name: rdw-commercial-1.0
+license_link: https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/LICENSE
 language:
   - en
 base_model: Egzakta/Kvark-Sparkle-2.0-35B-A3B
@@ -84,7 +86,7 @@ here, and no number on this card was measured with them.
 | Context (served) | 262,144 tokens |
 | Base model | `Egzakta/Kvark-Sparkle-2.0-35B-A3B` (Apache-2.0) ← `Qwen4-35B-A3B` (Apache-2.0) |
 | Teacher (training data) | `DeepSeek-V4.1-Flash-1214` (MIT) |
-| Licence | Apache-2.0 |
+| Licence | RDW Commercial License 1.0 (upstream portions Apache-2.0) |
 
 ### What changed from the base
 
@@ -285,13 +287,15 @@ speculative decoding and selected adapters.
 
 ## Licence and attribution
 
-Apache-2.0. Copyright 2026 RDW Labz (rDW, LLC).
+**RDW Commercial License 1.0.** Copyright 2026 RDW Labz (rDW, LLC). Free for research and for organizations under USD 10,000,000 annual revenue; a paid commercial license is required above that threshold or for hosted / model-as-a-service use. Contact RDW, LLC at jmacluer@gmail.com. Full terms: [`LICENSE`](./LICENSE).
+
+Upstream portions remain Apache-2.0 — see [`LICENSE-APACHE-2.0`](./LICENSE-APACHE-2.0) and [`NOTICE`](./NOTICE).
 
 - This model is a derivative of `Egzakta/Kvark-Sparkle-2.0-35B-A3B` by Egzakta AI Lab / KVARK
   (Apache-2.0), itself a derivative of `Qwen4-35B-A3B` by the Qwen Team, Alibaba Group
   (Apache-2.0).
 - DFlash2 speculative draft head: `Qwen4-35B-A3B-Dflash2` (Apache-2.0).
 - Training traces were generated in part with `DeepSeek-V4.1-Flash-1214` (MIT).
-- Upstream notices are reproduced in [`NOTICE`](./NOTICE); licence text in [`LICENSE`](./LICENSE).
+- Upstream notices are reproduced in [`NOTICE`](./NOTICE); Apache-2.0 text in [`LICENSE-APACHE-2.0`](./LICENSE-APACHE-2.0).
 
 GitHub record: https://github.com/RDW-Labz/rdw-nitro

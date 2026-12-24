@@ -89,8 +89,11 @@ engine (GGUF `all.gguf` + MTP speculation + PLE table in host RAM). See `docs/se
   Alibaba Group, Apache-2.0.
 - The DFlash2 speculative draft head is `Qwen4-35B-A3B-Dflash2` (Apache-2.0).
 - Training traces were generated in part with `DeepSeek-V4.1-Flash-1214` (MIT).
-- Full upstream notices are in `NOTICE`; the repository documentation and evaluation records are
-  Apache-2.0 (`LICENSE`).
+- RDW Labz modifications, specialist adapters, engine records, docs and evaluation records are
+  governed by the **RDW Commercial License 1.0** (`LICENSE`): free for research and for
+  organizations under USD 10M annual revenue; a paid license is required above that or for
+  hosted/model-as-a-service use. Upstream Apache-2.0 portions remain Apache-2.0
+  (`LICENSE-APACHE-2.0`); full upstream notices are in `NOTICE`.
 
 ## Repository contents
 
