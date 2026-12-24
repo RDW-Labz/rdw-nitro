@@ -20,10 +20,11 @@ import sys
 import urllib.request
 from pathlib import Path
 
+# repo name -> (card file, [(source asset, path in repo), ...])
 REPOS = {
-    "Nitro-35B-A3B-R11": ("model_cards/hf/Nitro-35B-A3B-R11.md", ["banner-nitro.gif", "bench2-results.gif", "bench2-results.png"]),
-    "Nitro-Specialists-R11": ("model_cards/hf/Nitro-Specialists-R11.md", ["banner-specialists.gif"]),
-    "RDW-Hybrid": ("model_cards/hf/RDW-Hybrid.md", ["banner-hybrid.gif"]),
+    "Nitro-35B-A3B-R11": ("model_cards/hf/Nitro-35B-A3B-R11.md", [("banner-nitro.gif", "assets/banner.gif"), ("bench2-results.gif", "assets/bench2-results.gif"), ("bench2-results.png", "assets/bench2-results.png")]),
+    "Nitro-Specialists-R11": ("model_cards/hf/Nitro-Specialists-R11.md", [("banner-specialists.gif", "assets/banner.gif")]),
+    "RDW-Hybrid": ("model_cards/hf/RDW-Hybrid.md", [("banner-hybrid.gif", "assets/banner.gif")]),
 }
 ORG = "RDWLabz"
 
@@ -83,7 +84,7 @@ def main() -> int:
             print(f"MISSING card: {card}")
             return 1
         files = [(card, "README.md"), (root / "LICENSE", "LICENSE"), (root / "LICENSE-APACHE-2.0", "LICENSE-APACHE-2.0"), (root / "NOTICE", "NOTICE")]
-        files += [(root / "docs/assets" / a, "assets/" + a) for a in asset_names]
+        files += [(root / "docs/assets" / a, dst) for a, dst in asset_names]
         print(f"{repo_id}: upload README.md, LICENSE, LICENSE-APACHE-2.0, NOTICE, assets ({len(asset_names)}) (public={args.public})")
         if args.dry_run:
             continue
