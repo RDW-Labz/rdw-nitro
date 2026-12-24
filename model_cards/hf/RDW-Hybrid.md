@@ -1,0 +1,96 @@
+---
+license: apache-2.0
+language:
+  - en
+tags:
+  - rdw-labz
+  - nitro
+  - rdw-hybrid
+  - rdwqwen4
+  - rust
+  - cuda
+  - inference
+  - vision
+---
+
+# RDW Hybrid · RDWQwen4
+
+Public engine integration record for the **RDW Strata native Rust engine** (`rdwqwen4`, RDW Hybrid
+stack), Rust revision `9b16cd6`, tested with RDW-Nitro-35B-A3B R11 on one RTX 5090. This repository
+contains documentation only: **no engine binary and no model checkpoint are hosted here.**
+
+**This is the recommended runtime for RDW-Nitro R11.** It serves the model natively with
+DFlash2 speculative decoding, PLE in host RAM, an INT8 KV cache, the vision encoder with Lens
+projection updates, and the task-specialist banks loaded as selectable lanes.
+
+## Stack
+
+| Component | Detail |
+|---|---|
+| Request worker | Rust (revision `9b16cd6`) |
+| Backend | Qwen4_fast IQ CUDA backend with RDW changes |
+| Speculation | DFlash2 speculative decoding |
+| KV cache | INT8 |
+| Context | 262,144 positions, including an eight-token reserve |
+| Front end | Strata HTTP front end, OpenAI-compatible `/v1/chat/completions` |
+| Model IDs | former model ID plus `nitro` and `nitro-r11` |
+| Vision | Local Qwen4 MoE vision implementation with Lens projection updates |
+| Specialists | Adapter banks loaded as lanes; selection reported in `x-nitro-adapter` |
+
+Deployment requires compatible model, tokenizer, IQ pack, n-gram and draft assets. See the model
+card at [`RDWLabz/Nitro-35B-A3B-R11`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11) and the
+specialist catalog at
+[`RDWLabz/Nitro-Specialists-R11`](https://huggingface.co/RDWLabz/Nitro-Specialists-R11).
+
+## Measured performance
+
+| Metric | Result | Conditions |
+|---|---|---|
+| Decode, single stream | **420.9 tok/s** | One RTX 5090 (32 GB), 256 completion tokens, non-stream wall, median of three trials |
+| Decode, warm run | 388.13 tok/s | Ten 256-token responses after warmup, 18 December 2026 |
+| Context | 262,144 tokens | Including eight-token reserve; a 262,112-token synthetic prompt recovered three labels |
+
+These are single-machine measurements that depend on the engine, quantization, speculative
+decoding and selected adapters. They are not a standalone checkpoint guarantee.
+
+## Verified behaviour
+
+- **Positions.** The API exposes 262,144 positions and one 262,112-token synthetic prompt recovered
+  three labels.
+- **Concurrency.** Concurrent clients are queued. Each of 4, 8 and 16 simultaneous responses
+  matched its serial reference. The GPU processes one generation at a time; continuous batching
+  remains open.
+- **Endpoints.** Checked endpoints include chat completions, streaming, model discovery, Responses,
+  Messages and token counting. Tests covered authentication failures, multi-turn chat and
+  reproducible seeds. Compatibility outside the tested requests is unverified.
+- **Vision.** MP4 input uses up to 16 sampled frames and omits audio. Two two-colour clips tested
+  temporal order. In the production verification, the MP4 smoke check verified a non-empty answer
+  and `fusion09` selection; it did not score temporal accuracy.
+- **Production verification · 18 December 2026.** Nitro runs the RDW Hybrid worker on the RTX 5090
+  with the former Strata model server stopped. The HTTP compatibility layer, tokenizer and Python
+  environment remain dependencies. Authentication, model discovery, three concurrent requests,
+  distinct adapter choices, a direct MP4 request and the 262,144-position configuration passed on
+  the candidate and live endpoints.
+- **Supervision.** The supervisor manages the Rust and compatibility processes together.
+  Readiness returns HTTP 503 while the worker is offline.
+
+## Limitations
+
+- Continuous batching is not implemented; the GPU processes one generation at a time and
+  concurrent clients are queued.
+- Compatibility outside the tested requests is unverified.
+- Vision sampling covers up to 16 MP4 frames and omits audio; temporal accuracy was not scored.
+- Engine binaries, model weights, adapter files and installation instructions are not distributed
+  in this repository.
+
+## Licence and attribution
+
+Apache-2.0. Copyright 2026 RDW Labz (rDW, LLC).
+
+Keep the upstream engine licence, model notices and integration requirements attached to their
+respective artifacts. Model lineage: `Egzakta/Kvark-Sparkle-2.0-35B-A3B` (Apache-2.0) ←
+`Qwen4-35B-A3B` (Apache-2.0); DFlash2 head `Qwen4-35B-A3B-Dflash2` (Apache-2.0); teacher
+`DeepSeek-V4.1-Flash-1214` (MIT). Upstream notices are in [`NOTICE`](./NOTICE); licence text in
+[`LICENSE`](./LICENSE).
+
+GitHub record: https://github.com/RDW-Labz/rdw-nitro
