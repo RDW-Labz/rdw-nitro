@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Create the RDW-Nitro Hugging Face model repos in private state and upload the cards only.
+"""Create or update the RDW-Nitro Hugging Face model repos and upload the cards only.
 
 Usage:
-    python3 tools/create_hf_repos.py            # creates private repos + uploads README cards
-    python3 tools/create_hf_repos.py --org RDWLabz
+    python3 tools/create_hf_repos.py                      # create private repos + upload README cards
+    python3 tools/create_hf_repos.py --public             # also make the repos public
+    python3 tools/create_hf_repos.py --org RDWLabz --only rdw-nitro-35b-a3b-GGUF
 
 Requires a logged-in HF CLI (`hf auth login`) or HF_TOKEN with write scope.
-Never uploads weights: any file other than README.md is refused.
+Never uploads weights: only the card text is written, to README.md.
 """
 from __future__ import annotations
 
@@ -27,28 +28,33 @@ REPOS = [
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--org", default="RDWLabz", help="HF org or user namespace (default RDWLabz)")
+    ap.add_argument("--public", action="store_true", help="make each repo public after upload")
+    ap.add_argument("--only", default=None, help="comma-separated repo names to touch")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
+    only = set(args.only.split(",")) if args.only else None
     root = Path(__file__).resolve().parent.parent
     api = HfApi()
     who = api.whoami()
     print(f"signed in as: {who.get('name')} (orgs: {[o.get('name') for o in who.get('orgs', [])]})")
 
     for name, card_rel, desc in REPOS:
+        if only and name not in only:
+            continue
         repo_id = f"{args.org}/{name}"
         card = root / card_rel
         if not card.is_file():
             print(f"MISSING card: {card}")
             return 1
-        print(f"{repo_id}: create_repo(private=True) -> {desc}")
+        print(f"{repo_id}: upload README.md (private={not args.public}) -> {desc}")
         if args.dry_run:
             continue
-        url = api.create_repo(repo_id=repo_id, repo_type="model", private=True, exist_ok=True)
-        assert card.name == "README.md", "only model cards may be uploaded by this script"
+        api.create_repo(repo_id=repo_id, repo_type="model", private=not args.public, exist_ok=True)
         api.upload_file(path_or_fileobj=str(card), path_in_repo="README.md",
                         repo_id=repo_id, repo_type="model")
-        print(f"  OK {url}")
+        api.update_repo_settings(repo_id=repo_id, repo_type="model", private=not args.public)
+        print(f"  OK https://huggingface.co/{repo_id}")
     return 0
 
 
