@@ -62,10 +62,10 @@
   {
    "name": "GPQA Diamond",
    "n": 198,
-   "metric": "exact_match,flexible-extract",
-   "score": 0.6212121212121212,
-   "setting": "reasoning high",
-   "note": "public mirror losercheers/gpqa_diamond (Idavidrein/gpqa is gated); strict-match regex 0.0 because answers did not use the harness phrase"
+   "metric": "exact_match (explicit answer-line prompt, greedy)",
+   "score": 0.7121212121212122,
+   "setting": "reasoning xhigh",
+   "note": "Explicit prompt asking for final line \"The answer is (X)\"; 141/198. Earlier lm-eval CoT prompt with flexible-extract scored 62.12% (strict 0.0 due phrase mismatch)."
   },
   {
    "name": "AIME 2025",

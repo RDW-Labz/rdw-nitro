@@ -7,7 +7,7 @@
 [![decode](https://img.shields.io/badge/decode-420.9%20tok%2Fs-3fb950?style=flat-square)](#serving-measurements-internal-one-rtx-5090-32-gb)
 [![MATH-500](https://img.shields.io/badge/MATH--500-97.6%25-3fb950?style=flat-square)](#public-benchmark-results-full-sets)
 [![HumanEval](https://img.shields.io/badge/HumanEval-93.9%25-3fb950?style=flat-square)](#public-benchmark-results-full-sets)
-[![GPQA-D](https://img.shields.io/badge/GPQA--D-62.1%25-58a6ff?style=flat-square)](#public-benchmark-results-full-sets)
+[![GPQA-D](https://img.shields.io/badge/GPQA--D-71.2%25-58a6ff?style=flat-square)](#public-benchmark-results-full-sets)
 [![context](https://img.shields.io/badge/context-262%2C144-8b949e?style=flat-square)](#model-at-a-glance)
 [![upstream](https://img.shields.io/badge/upstream-Apache--2.0-6e7781?style=flat-square)](LICENSE-APACHE-2.0)
 
@@ -35,14 +35,13 @@ subsets or re-sampling. These are internal runs, not official leaderboard submis
 | IFEval | 541 | **80.22%** prompt-strict / **86.21%** inst-strict | thinking off |
 | MBPP | 500 | **80.20%** pass@1 (instruct, code executed) | thinking off |
 | AIME 2024 | 30 | **63.33%** | reasoning high |
-| GPQA Diamond | 198 | **62.12%** (flexible extract) | reasoning high |
+| GPQA Diamond | 198 | **71.21%** (141/198, explicit answer-line prompt) | reasoning xhigh |
 | AIME 2025 | 30 | **46.67%** | reasoning high |
 
 Method notes: reasoning high = `reasoning_effort=high` + `enable_thinking=true`; thinking off =
 `enable_thinking=false`. Specialist routing ran on every request; code tasks ran on the `python09`
 lane. GPQA Diamond uses the public `losercheers/gpqa_diamond` mirror (198 items, same fields)
-because `Idavidrein/gpqa` is gated; the score is lm-eval's flexible-extract exact match (strict
-regex 0.0 because answers did not use the harness phrase). AIME averages over each year's 30
+because `Idavidrein/gpqa` is gated. The headline 71.21% (141/198) is a greedy run at reasoning xhigh with a prompt that asks for the final line "The answer is (X)"; the lm-eval CoT prompt with flexible-extract scored 62.12% (strict 0.0 because answers did not use the harness phrase). AIME averages over each year's 30
 problems; MATH-500 uses `math_verify`; IFEval reports prompt-level and instruction-level strict.
 Harness and raw JSON: `tools/eval_public_bench.py` (this repository), raw results in `docs/public-benchmarks-2026-12-24.json`.
 

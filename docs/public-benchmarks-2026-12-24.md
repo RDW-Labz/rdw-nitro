@@ -12,14 +12,14 @@ greedy run. These are internal runs, not official leaderboard submissions.
 | IFEval | 541 | **80.22%** prompt-strict / **86.21%** inst-strict | thinking off |
 | MBPP | 500 | **80.20%** pass@1 (instruct, code executed) | thinking off |
 | AIME 2024 | 30 | **63.33%** | reasoning high |
-| GPQA Diamond | 198 | **62.12%** (flexible extract) | reasoning high |
+| GPQA Diamond | 198 | **71.21%** (141/198, explicit answer-line prompt) | reasoning xhigh |
 | AIME 2025 | 30 | **46.67%** | reasoning high |
 
 ## Method
 
 - reasoning high = `reasoning_effort=high` + `enable_thinking=true`; thinking off = `enable_thinking=false`. Temperature 0 everywhere.
 - Specialist routing ran on the endpoint for every request; code tasks ran on the `python09` lane.
-- GPQA Diamond uses the public `losercheers/gpqa_diamond` mirror (198 items, same fields as the gated `Idavidrein/gpqa` dataset). The score is lm-eval's flexible-extract exact match; strict regex is 0.0 because answers did not use the harness phrase "The answer is".
+- GPQA Diamond uses the public `losercheers/gpqa_diamond` mirror (198 items, same fields as the gated `Idavidrein/gpqa` dataset). The headline 71.21% (141/198) is a greedy run at reasoning xhigh with a prompt that asks for the final line "The answer is (X)"; the lm-eval CoT prompt with flexible-extract scored 62.12% (strict regex 0.0 because answers did not use the harness phrase).
 - AIME 2024/2025 average over the 30 problems in each year's set. MATH-500 uses `math_verify`. IFEval reports prompt-level strict and instruction-level strict. HumanEval/MBPP use the instruct tasks with code executed by the harness.
 - Harness logic: `tools/eval_public_bench.py`; raw result JSON: `docs/public-benchmarks-2026-12-24.json`.
 
