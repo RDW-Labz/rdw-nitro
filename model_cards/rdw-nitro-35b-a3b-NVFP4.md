@@ -2,25 +2,50 @@
 license: apache-2.0
 language:
   - en
-base_model: Egzakta/Kvark-Sparkle-2.0-35B-A3B
+base_model: RDWLabz/rdw-nitro-35b-a3b
+base_model_relation: quantized
 library_name: transformers
-pipeline_tag: text-generation
+pipeline_tag: image-text-to-text
 tags:
   - nvfp4
+  - fp8
   - qwen4
   - moe
   - 35b-a3b
+  - vision
   - rdw-nitro
   - nitro-r11
+  - rdw-strata
   - rtx-5090
 ---
 
 # RDW-Nitro-35B-A3B-NVFP4 (R11)
 
-NVFP4 export of **RDW-Nitro-35B-A3B** R11 for NVIDIA RTX 5090-class GPUs (Blackwell `sm_120`),
-RDW Labz's fine-tune of
+NVFP4 export of
+[RDW-Nitro-35B-A3B](https://huggingface.co/RDWLabz/rdw-nitro-35b-a3b) R11 for NVIDIA RTX
+5090-class GPUs (Blackwell `sm_120`). RDW-Nitro-35B-A3B is RDW Labz's fine-tune of
 [`Egzakta/Kvark-Sparkle-2.0-35B-A3B`](https://huggingface.co/Egzakta/Kvark-Sparkle-2.0-35B-A3B)
 (Apache-2.0).
+
+Every number on this card is an RDW Labz internal measurement. None is a public leaderboard
+result.
+
+## Recommended runtime: RDW Strata native Rust engine
+
+Serve this export with the **RDW Strata native Rust engine** (`rdwqwen4`), with the **vision
+encoder enabled** and the **task-specialist banks loaded** (`switch`, `route`, `portable`,
+`cuad`, `company`, plus the code lane `python09`). This is the recommended path. The engine
+serves the model natively with MTP speculation, keeps the PLE table in host RAM and runs a
+262,144-token context. Measured for R11 on one RTX 5090 (32 GB): **420.9 tok/s single-stream**.
+
+The engine is an RDW Labz component and is not included in this repository. Serving notes are in
+[`docs/serving.md`](https://github.com/RDW-Labz/rdw-nitro/blob/main/docs/serving.md) in the
+GitHub record.
+
+Stock llama.cpp-family runtimes apply to the GGUF repository only
+([`RDWLabz/rdw-nitro-35b-a3b-GGUF`](https://huggingface.co/RDWLabz/rdw-nitro-35b-a3b-GGUF)).
+They are a compatibility fallback, not the recommended path for full quality or speed, and no
+number on this card was measured on a stock runtime.
 
 ## Export
 
@@ -30,35 +55,89 @@ RDW Labz's fine-tune of
 | Routed experts | NVFP4 W4A4 (group 16) |
 | Trunk attention | FP8 block-128 |
 | Hyper-connections, vision encoder, MTP head | BF16 (strict) |
-| PLE (20.5B n-gram embedding) | host DDR5 (pinned) |
+| PLE (20.5B-parameter n-gram embedding) | Host DDR5 (pinned) |
 | DFlash2 drafter | `RDW-Nitro-35B-A3B-DFlash2` |
 | Estimated VRAM | 21.9 GB |
 | Total size | 64,240,501,733 bytes (~59.83 GiB) |
-| Licence | Apache-2.0 (see note below) |
+| Licence | Apache-2.0 |
 
-## Evaluation — internal
+The underlying model is `Qwen4MoeForConditionalGeneration` (`qwen4_moe`): 40 layers (30 Gated
+DeltaNet + 10 attention), 256 routed experts (8 active) + 1 shared per layer, hidden size 2048,
+vocab 248,320 and a 27-layer vision encoder.
 
-**All figures are RDW Labz internal evaluations, not public-leaderboard results.**
+## Evaluation (internal)
 
-- R11 internal scoreboard (eval150 harness, retest 2026-12-22): **67.21%** weighted composite —
-  SWE 85.0, GPQA 87.5, AIME 56.7, vision image 40.0, vision video 25.0; 99/150 unweighted.
-- Qwen4-35B-A3B stock, same harness: 67.50% weighted, 99/150 — a tie at this size.
-- Routed system (internal, same harness): **74.08%**.
-- Specialists (paired internal evaluations): switch 99.29%, route +58.7 points, portable 97.62%,
-  contracts/CUAD +32.1 points.
+All figures below are RDW Labz internal evaluations run by RDW Labz, including the peer
+results. They are not public-leaderboard results. They describe R11 as served live on one RTX
+5090 under the Strata engine; no separate per-format benchmark of this export is reported here.
 
-## Serving
+### eval150
 
-Measured on one RTX 5090 (32 GB) with the live R11 serve: **420.9 tok/s single-stream**,
-262,144-token context.
+150 items, one verifier, composite weights SWE .30, GPQA .25, AIME .20, vision image .15,
+vision video .10, temperature 0; retest 2026-12-22.
 
-## Licence note
+| Metric | Nitro R11 | Stock Qwen4-35B-A3B, same harness |
+|---|---|---|
+| **Composite (weighted)** | **67.21%** | 67.50% |
+| Unweighted | 99/150 | 99/150 |
+| SWE | 85.0 | Nitro trails by 5.00 |
+| GPQA | 87.5 | Nitro leads by 2.50 |
+| AIME | 56.7 | Nitro leads by 6.67 |
+| Vision image | 40.0 | Nitro trails by 5.00 |
+| Vision video | 25.0 | Tied |
 
-Apache-2.0 as a derivative of `Egzakta/Kvark-Sparkle-2.0-35B-A3B` (Apache-2.0) ←
-`Qwen4-35B-A3B` (Apache-2.0). The build directory on disk also carries an RDW proprietary
-notice (`RDW_COMMERCIAL_LICENSE.md`, `THIRD_PARTY_NOTICES.md`) from the export pipeline; that
-notice is not consistent with Apache-2.0 publication and must be resolved before release.
+This is a tie at this size. The story is speed and the specialists.
 
-## Release status
+### Specialists
 
-Staged, not published (2026-12-22). Not part of this release.
+Paired internal evaluations: switch 99.29%, portable 97.62%, route +58.7 points, contracts/CUAD
++32.1 points. The specialist-routed system scores **74.08%** on the eval150 harness, against
+67.21% for R11 greedy. That figure needs the specialist adapters and a router.
+
+### Serving speed
+
+One RTX 5090 (32 GB), RDW Strata native engine, `--max-context 262144`, `--kv int8`, MTP
+speculation: **420.9 tok/s single-stream** (non-stream wall, 256 completion tokens, median of
+three trials).
+
+### bench2 screen (2026-12-24)
+
+An internal 28-task screening suite (math 7, code 6, extraction 4, grounded QA 4, long context
+3, specialist 4). It is not a leaderboard. "Semantic" means correct; "strict" means correct and
+in exactly the requested format.
+
+| Nitro configuration | Semantic | Strict | Median latency |
+|---|---|---|---|
+| Default (specialist lanes, thinking off) | 25/28 | 17/28 | 0.23 s |
+| Reasoning high, math/grounded/long-context items only (14 items) | 14/14 | 10/14 | 0.33 s |
+| Category-routed (composite of the two rows above) | **27/28 (96.4%)** | 21/28 | about 0.3 s |
+
+The category-routed row is stitched from the two runs above on disjoint item sets with the same
+grader: reasoning for math, grounded and long-context items, default lanes for code, extraction
+and specialist items. Its only miss is one timezone code task. The four specialist tasks passed
+4/4, and the code lane `python09` passed 5/6.
+
+Hosted peers on the same suite (semantic, then strict where it differs, then median latency):
+inkling-2-mini 28/28 at 5.75 s; qwen4-35b-a3b 27/28, strict 26/28, at 6.33 s; glm-5.3-flash
+25/28 at 6.08 s; claude-haiku-5-5 28/28, strict 26/28, at 9.77 s; claude-sonnet-5-6 28/28 at
+9.27 s; gpt-6.1-sol 28/28 at 12.58 s; deepseek-v4.1-flash-1214 28/28, strict 27/28, at 10.00 s.
+
+Latency is not like-for-like: Nitro was called directly over HTTP with thinking off at
+temperature 0, while peers went through the one-shot `hermes` agent, which adds about 4 s of
+startup. Five of the seven peers answered all 28 items correctly and Nitro did not; no parity
+with those models is claimed. The
+[main model card](https://huggingface.co/RDWLabz/rdw-nitro-35b-a3b) has the full tables and
+reading notes.
+
+## Licence and attribution
+
+Apache-2.0. Copyright 2026 RDW Labz (rDW, LLC).
+
+- Derivative of `Egzakta/Kvark-Sparkle-2.0-35B-A3B` by Egzakta AI Lab / KVARK (Apache-2.0),
+  itself a derivative of `Qwen4-35B-A3B` by the Qwen Team, Alibaba Group (Apache-2.0).
+- DFlash2 speculative draft head: `Qwen4-35B-A3B-Dflash2` (Apache-2.0).
+- Teacher for training traces: `DeepSeek-V4.1-Flash-1214` (MIT).
+
+Upstream notices are in [`NOTICE`](https://github.com/RDW-Labz/rdw-nitro/blob/main/NOTICE) and
+the licence text is in [`LICENSE`](https://github.com/RDW-Labz/rdw-nitro/blob/main/LICENSE),
+both in the GitHub record: https://github.com/RDW-Labz/rdw-nitro
