@@ -1,0 +1,83 @@
+{
+ "source": "RDW-Nitro-35B-A3B R11 production serve (RDW Hybrid / rdwqwen4), one RTX 5090",
+ "harness": "EleutherAI lm-evaluation-harness 0.4.13",
+ "date": "2026-12-24",
+ "settings": {
+  "temperature": 0,
+  "greedy": true,
+  "specialists": "auto specialist routing on production endpoint",
+  "reasoning_high": "reasoning_effort=high + enable_thinking=true",
+  "thinking_off": "enable_thinking=false"
+ },
+ "benchmarks": [
+  {
+   "name": "MATH-500",
+   "n": 500,
+   "metric": "math_verify",
+   "score": 0.976,
+   "setting": "reasoning high"
+  },
+  {
+   "name": "GSM8K",
+   "n": 1319,
+   "metric": "exact_match,strict-match",
+   "score": 0.9636087945413192,
+   "setting": "reasoning high"
+  },
+  {
+   "name": "HumanEval",
+   "n": 164,
+   "metric": "pass@1 (instruct, code executed)",
+   "score": 0.9390243902439024,
+   "setting": "thinking off"
+  },
+  {
+   "name": "IFEval",
+   "n": 541,
+   "metric": "prompt_level_strict_acc",
+   "score": 0.8022181146025879,
+   "setting": "thinking off"
+  },
+  {
+   "name": "IFEval",
+   "n": 541,
+   "metric": "inst_level_strict_acc",
+   "score": 0.8621103117505995,
+   "setting": "thinking off"
+  },
+  {
+   "name": "MBPP",
+   "n": 500,
+   "metric": "pass@1 (instruct, code executed)",
+   "score": 0.802,
+   "setting": "thinking off"
+  },
+  {
+   "name": "AIME 2024",
+   "n": 30,
+   "metric": "exact_match",
+   "score": 0.6333333333333333,
+   "setting": "reasoning high"
+  },
+  {
+   "name": "GPQA Diamond",
+   "n": 198,
+   "metric": "exact_match,flexible-extract",
+   "score": 0.6212121212121212,
+   "setting": "reasoning high",
+   "note": "public mirror losercheers/gpqa_diamond (Idavidrein/gpqa is gated); strict-match regex 0.0 because answers did not use the harness phrase"
+  },
+  {
+   "name": "AIME 2025",
+   "n": 30,
+   "metric": "exact_match",
+   "score": 0.4666666666666667,
+   "setting": "reasoning high"
+  }
+ ],
+ "notes": [
+  "Full public test sets; no subsampling.",
+  "Single greedy run per benchmark.",
+  "All results are internal runs, not official leaderboard submissions."
+ ]
+}

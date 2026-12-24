@@ -22,7 +22,7 @@ from pathlib import Path
 
 # repo name -> (card file, [(source asset, path in repo), ...])
 REPOS = {
-    "Nitro-35B-A3B-R11": ("model_cards/hf/Nitro-35B-A3B-R11.md", [("banner-nitro.gif", "assets/banner.gif"), ("bench2-results.gif", "assets/bench2-results.gif"), ("bench2-results.png", "assets/bench2-results.png")]),
+    "Nitro-35B-A3B-R11": ("model_cards/hf/Nitro-35B-A3B-R11.md", [("banner-nitro.gif", "assets/banner.gif"), ("bench2-results.gif", "assets/bench2-results.gif"), ("bench2-results.png", "assets/bench2-results.png"), ("public-benchmarks.gif", "assets/public-benchmarks.gif"), ("public-benchmarks.png", "assets/public-benchmarks.png")]),
     "Nitro-Specialists-R11": ("model_cards/hf/Nitro-Specialists-R11.md", [("banner-specialists.gif", "assets/banner.gif")]),
     "RDW-Hybrid": ("model_cards/hf/RDW-Hybrid.md", [("banner-hybrid.gif", "assets/banner.gif")]),
 }
