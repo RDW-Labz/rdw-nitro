@@ -4,7 +4,7 @@
 
 Run 2026-12-24/25 on the RDW Hybrid / rdwqwen4 production serve (5090; MMLU-Pro thinking-on split
 across the 5090 and the 4090 replica; MMMU on the 4090 replica)
-using EleutherAI lm-evaluation-harness 0.4.13, temperature 0, single greedy run unless stated. No
+using EleutherAI lm-evaluation-harness 0.4.13 (LiveCodeBench uses the official `lcb_runner`), temperature 0, single greedy run unless stated. No
 subsets or re-sampling. These are internal runs, not official leaderboard submissions. The engine
 auto-routes each request and reports the lane in the `x-nitro-adapter` header; the **Lane** column
 records what the reported score actually ran on.
@@ -24,6 +24,7 @@ score, **71.21%** (141/198), and also reports majority@8 **81.31%** (161/198) an
 | GPQA Diamond | 198 | 81.31% majority@8 (161/198); avg@8 71.65% | `r11` base (no specialist) | reasoning xhigh, temp 0.7, top_p 0.95 |
 | MMLU-Pro | 12,032 | **81.20%** (custom-extract, 9,770/12,032) | `r11` base (no specialist) | reasoning high (thinking on) |
 | MBPP | 500 | **80.20%** pass@1 (instruct, code executed) | `python09` specialist | thinking off |
+| LiveCodeBench v5 | 880 | **57.50%** pass@1 (506/880) | auto-routed `python09` mix (`r11` base also 57.50%) | thinking off, temp 0 |
 | AIME 2024 | 30 | **70.00%** | `r11` base (no specialist) | reasoning high |
 | MMLU-Pro | 12,032 | 66.16% (custom-extract) | `r11` base (no specialist) | thinking off |
 | AIME 2025 | 30 | **63.33%** | `r11` base (no specialist) | reasoning high |
@@ -45,6 +46,7 @@ specialist lane was involved, so the specialist contribution is visible rather t
 | GPQA Diamond (greedy xhigh) | 71.21% | forced `all` 75.25% | **+4.04** |
 | MMLU-Pro | 66.16% thinking off / 81.20% thinking on | not run with a specialist lane | — |
 | IFEval | 80.22 / 86.21% | not run with a specialist lane | — |
+| LiveCodeBench v5 | 57.50% | auto `python09` mix 57.50% | 0.00 (same total, different difficulty mix) |
 | MMMU | — | `detail09` + `lens09` 62.44% | vision requires the lens |
 
 Specialist lanes are not uniformly better: they help MATH-500, code, and GPQA greedy, while the
@@ -64,16 +66,20 @@ custom-extract exact match): **81.20%** (9,770/12,032; 80.86% macro over the 14 
 reasoning high / thinking on, split across the 5090 (10 subjects, 8,157 items) and the 4090 replica
 (4 subjects, 3,875 items), and 66.16% thinking off. MMMU validation is all 900 items across 30 subjects
 (lm-eval prompt/eval utils, vision attached); it ran on the 4090 replica (sm_89 build) while the
-5090 was free. Harness and raw JSON: `tools/eval_public_bench.py` and
+5090 was free. LiveCodeBench release_v5 (official `lcb_runner`, `--scenario codegeneration`, 880
+problems, n=1, temperature 0, max_tokens 2048, `enable_thinking=false`) scored **57.50%** pass@1
+(506/880) on both auto-routed `python09` (4090 replica: easy 253/279 = 90.68%, medium 196/331 =
+59.21%, hard 57/270 = 21.11%) and forced `r11` base (5090: easy 251/279 = 89.96%, medium 203/331 =
+61.33%, hard 52/270 = 19.26%) — identical total, slightly different difficulty mix. Harness and raw JSON: `tools/eval_public_bench.py` and
 `docs/public-benchmarks-2026-12-24.md` in the [GitHub record](https://github.com/RDW-Labz/rdw-nitro).
 
 ## Benchmark coverage
 
 Completed full public suites: GPQA Diamond, AIME 2024, AIME 2025, MATH-500, GSM8K, HumanEval, MBPP,
-IFEval, MMLU-Pro (12,032), and MMMU validation (900). On the suites that overlap with the stock
+IFEval, MMLU-Pro (12,032), MMMU validation (900), and LiveCodeBench release_v5 (880). On the suites that overlap with the stock
 Qwen4-35B-A3B card, Nitro is at or above the stock model on MATH-500, GSM8K, HumanEval, IFEval and
 AIME 2025, and below it on AIME 2024 and GPQA majority-vote comparison; MMLU-Pro was run both
-thinking off (66.16%) and thinking on (81.20%). Not yet run: SWE-bench Verified, Terminal-Bench, LiveCodeBench, HLE and the
+thinking off (66.16%) and thinking on (81.20%). Not yet run: SWE-bench Verified, Terminal-Bench, HLE and the
 Artificial Analysis Intelligence Index — the agentic and composite suites frontier model cards lead
 with. Those gaps are the next runs, not hidden numbers.
 

@@ -74,6 +74,15 @@
    "base_r11": 0.796
   },
   {
+   "name": "LiveCodeBench",
+   "n": 880,
+   "metric": "pass@1 (release_v5 codegeneration, code executed)",
+   "score": 0.575,
+   "setting": "thinking off, temp 0, max_tokens 2048",
+   "lane": "auto-routed (python09 mix) \u2014 identical to forced r11 base",
+   "note": "Official lcb_runner release_v5 full 880 problems: 506/880 = 57.50% on both auto-routed python09 (4090 replica; easy 253/279, medium 196/331, hard 57/270) and forced r11 base (5090; easy 251/279, medium 203/331, hard 52/270). Run via lcb_runner, not lm-eval."
+  },
+  {
    "name": "AIME 2024",
    "n": 30,
    "metric": "exact_match",
@@ -120,5 +129,5 @@
    "note": "Full validation split across all 30 MMMU subjects; run on the 4090 sm_89 replica."
   }
  ],
- "notes": "Scores report the best measured lane per benchmark; lane is listed per row and both specialist and base-control results are recorded in each row and on the model card. GPQA Diamond headlines greedy 71.21% (141/198) alongside majority@8 81.31% (161/198) and avg@8 71.65%. AIME 2025 is 63.33% on base R11; 46.67% is the specialist `all` bank. MMLU-Pro is 81.20% thinking on (9,770/12,032) and 66.16% thinking off. Not official leaderboard submissions."
+ "notes": "Scores report the best measured lane per benchmark; lane is listed per row and both specialist and base-control results are recorded in each row and on the model card. GPQA Diamond headlines greedy 71.21% (141/198) alongside majority@8 81.31% (161/198) and avg@8 71.65%. AIME 2025 is 63.33% on base R11; 46.67% is the specialist `all` bank. MMLU-Pro is 81.20% thinking on (9,770/12,032) and 66.16% thinking off. Not official leaderboard submissions. LiveCodeBench release_v5 (official lcb_runner, 880 items) is 57.50% pass@1 on both auto-routed python09 and forced r11 base."
 }
