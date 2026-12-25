@@ -11,6 +11,7 @@ greedy run. These are internal runs, not official leaderboard submissions.
 | HumanEval | 164 | **93.90%** pass@1 (instruct, code executed) | thinking off |
 | IFEval | 541 | **80.22%** prompt-strict / **86.21%** inst-strict | thinking off |
 | MBPP | 500 | **80.20%** pass@1 (instruct, code executed) | thinking off |
+| MMLU-Pro | 12,032 | **66.16%** (custom-extract) | thinking off |
 | AIME 2024 | 30 | **63.33%** | reasoning high |
 | GPQA Diamond | 198 | **81.31%** majority@8 (avg@8 71.65%) | reasoning xhigh, temp 0.7 |
 | AIME 2025 | 30 | **46.67%** | reasoning high |

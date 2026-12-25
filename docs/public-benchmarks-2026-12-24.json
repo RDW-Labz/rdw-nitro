@@ -73,6 +73,14 @@
    "metric": "exact_match",
    "score": 0.4666666666666667,
    "setting": "reasoning high"
+  },
+  {
+   "name": "MMLU-Pro",
+   "n": 12032,
+   "metric": "exact_match (custom-extract)",
+   "score": 0.6615691489361702,
+   "setting": "thinking off",
+   "note": "Full 12,032-item test set; lm-eval mmlu_pro; slow section ran alongside live Manic traffic."
   }
  ],
  "notes": [

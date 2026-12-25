@@ -55,6 +55,7 @@ subsets or re-sampling. These are internal runs, not official leaderboard submis
 | HumanEval | 164 | **93.90%** pass@1 (instruct, code executed) | thinking off |
 | IFEval | 541 | **80.22%** prompt-strict / **86.21%** inst-strict | thinking off |
 | MBPP | 500 | **80.20%** pass@1 (instruct, code executed) | thinking off |
+| MMLU-Pro | 12,032 | **66.16%** (custom-extract) | thinking off |
 | AIME 2024 | 30 | **63.33%** | reasoning high |
 | GPQA Diamond | 198 | **81.31%** majority@8 (avg@8 71.65%) | reasoning xhigh, temp 0.7 |
 | AIME 2025 | 30 | **46.67%** | reasoning high |
@@ -64,7 +65,7 @@ Method notes: reasoning high = `reasoning_effort=high` + `enable_thinking=true`;
 lane. GPQA Diamond uses the public `losercheers/gpqa_diamond` mirror (198 items, same fields)
 because `Idavidrein/gpqa` is gated. The headline 81.31% (161/198) is the majority vote over 8 samples at temperature 0.7 / top_p 0.95 with a prompt that asks for the final line "The answer is (X)"; avg@8 is 71.65%, greedy xhigh is 71.21% (141/198), and the lm-eval CoT prompt with flexible-extract scored 62.12% (strict 0.0 because answers did not use the harness phrase). AIME averages over each year's 30
 problems; MATH-500 uses `math_verify`; IFEval reports prompt-level and instruction-level strict.
-Harness and raw JSON: `tools/eval_public_bench.py` and `docs/public-benchmarks-2026-12-24.md` in
+MMLU-Pro is the full 12,032-item test set (lm-eval `mmlu_pro`, custom-extract exact match, thinking off). Harness and raw JSON: `tools/eval_public_bench.py` and `docs/public-benchmarks-2026-12-24.md` in
 the [GitHub record](https://github.com/RDW-Labz/rdw-nitro).
 
 ## Results at a glance
