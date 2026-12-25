@@ -37,8 +37,9 @@ tags:
 **RDW-Nitro-35B-A3B (R11)** is RDW Labz's fine-tune of
 [`Egzakta/Kvark-Sparkle-2.0-35B-A3B`](https://huggingface.co/Egzakta/Kvark-Sparkle-2.0-35B-A3B)
 (Apache-2.0), a 35B-total / 3B-active sparse MoE Qwen4 model with a 27-layer vision encoder.
-This repository is the public model card and evaluation record for R11. **No weights are hosted
-here.**
+This repository hosts the **R11 BF16 checkpoint** (`model-00001..3-of-00003.safetensors`, 105 GB),
+the **R11 LoRA adapter** (`adapter_r11/`), and the **DFlash2 draft head** (`dflash2/`), alongside
+the model card and evaluation record.
 
 ## Public benchmark results (full sets)
 
@@ -317,6 +318,15 @@ speculative decoding and selected adapters.
   reproduce them.
 - All evaluations are internal and have not been independently reproduced. Independently verify
   factual claims and generated code; keep tools read-only during review.
+
+## Repository contents
+
+| Path | Contents |
+|---|---|
+| `model-00001-of-00003.safetensors` … `model-00003-of-00003.safetensors` | R11 BF16 checkpoint (`best_hf_final`, 105 GB) with `config.json`, tokenizer and processor files |
+| `adapter_r11/` | R11 LoRA adapter (rank 64, alpha 128) + tokenizer files |
+| `dflash2/` | DFlash2 speculative draft head (`model.safetensors`, 790 MB, Apache-2.0) |
+| `assets/` | Banner and benchmark charts |
 
 ## Related repositories
 

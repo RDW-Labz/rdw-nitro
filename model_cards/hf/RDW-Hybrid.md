@@ -26,8 +26,8 @@ tags:
 [![vision](https://img.shields.io/badge/vision-Lens%20updates-3fb950?style=flat-square)](#stack)
 
 Public engine integration record for the **RDW Strata native Rust engine** (`rdwqwen4`, RDW Hybrid
-stack), Rust revision `9b16cd6`, tested with RDW-Nitro-35B-A3B R11 on one RTX 5090. This repository
-contains documentation only: **no engine binary and no model checkpoint are hosted here.**
+stack), Rust revision `9b16cd6`, tested with RDW-Nitro-35B-A3B R11 on one RTX 5090. This repository contains the integration record and **engine binaries** under `bin/`
+(`rdw-cuda-sm120`, `rdw-cuda-sm89`, `rdw-sampled`). No model checkpoint is hosted here.
 
 **This is the recommended runtime for RDW-Nitro R11.** It serves the model natively with
 DFlash2 speculative decoding, PLE in host RAM, an INT8 KV cache, the vision encoder with Lens

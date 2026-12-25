@@ -30,8 +30,9 @@ tags:
 
 The specialist layer for **RDW-Nitro-35B-A3B (R11)**, RDW Labz's fine-tune of
 [`Egzakta/Kvark-Sparkle-2.0-35B-A3B`](https://huggingface.co/Egzakta/Kvark-Sparkle-2.0-35B-A3B)
-(Apache-2.0). This repository is the public catalog and routing record. **No adapter files or
-private training examples are hosted here.**
+(Apache-2.0). This repository hosts **19 specialist LoRA adapters** under `adapters/` (final and early variants,
+including `lens09`) alongside the catalog and routing record. Private training examples are not
+hosted here.
 
 ## Recommended runtime: RDW Strata native Rust engine
 
@@ -54,6 +55,12 @@ Read the engine record at [`RDWLabz/RDW-Hybrid`](https://huggingface.co/RDWLabz/
 model card at [`RDWLabz/Nitro-35B-A3B-R11`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11).
 Stock llama.cpp-family runtimes are a compatibility fallback for GGUF files only and do not load
 these specialist banks or the tested vision path.
+
+## Repository contents
+
+`adapters/` holds the adapter weights (`adapter_model.safetensors` + `adapter_config.json` + README
+per lane): `switch`, `route`, `portable`, `cuad`, `company`, `python09`, `reason09`, `chrono09`,
+`detail09`, `fusion09`, `ground09`, `lens09`, and the early variants of the seven newer lanes.
 
 ## Contents
 
