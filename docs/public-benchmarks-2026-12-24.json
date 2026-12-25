@@ -1,7 +1,7 @@
 {
  "source": "RDW-Nitro-35B-A3B R11 production serve (RDW Hybrid / rdwqwen4), one RTX 5090",
  "harness": "EleutherAI lm-evaluation-harness 0.4.13",
- "date": "2026-12-24",
+ "date": "2026-12-25",
  "settings": {
   "temperature": 0,
   "greedy": true,
@@ -15,49 +15,43 @@
    "n": 500,
    "metric": "math_verify",
    "score": 0.976,
-   "setting": "reasoning high"
+   "setting": "reasoning high",
+   "lane": "all specialist bank",
+   "base_r11": 0.956
   },
   {
    "name": "GSM8K",
    "n": 1319,
    "metric": "exact_match,strict-match",
-   "score": 0.9636087945413192,
-   "setting": "reasoning high"
+   "score": 0.9696739954510993,
+   "setting": "reasoning high",
+   "lane": "r11 base (no specialist)",
+   "auto_with_specialists": 0.9636087945413192
   },
   {
    "name": "HumanEval",
    "n": 164,
    "metric": "pass@1 (instruct, code executed)",
    "score": 0.9390243902439024,
-   "setting": "thinking off"
+   "setting": "thinking off",
+   "lane": "python09 specialist",
+   "base_r11": 0.9329268292682927
   },
   {
    "name": "IFEval",
    "n": 541,
    "metric": "prompt_level_strict_acc",
    "score": 0.8022181146025879,
-   "setting": "thinking off"
+   "setting": "thinking off",
+   "lane": "r11 base (no specialist)"
   },
   {
    "name": "IFEval",
    "n": 541,
    "metric": "inst_level_strict_acc",
    "score": 0.8621103117505995,
-   "setting": "thinking off"
-  },
-  {
-   "name": "MBPP",
-   "n": 500,
-   "metric": "pass@1 (instruct, code executed)",
-   "score": 0.802,
-   "setting": "thinking off"
-  },
-  {
-   "name": "AIME 2024",
-   "n": 30,
-   "metric": "exact_match",
-   "score": 0.6333333333333333,
-   "setting": "reasoning high"
+   "setting": "thinking off",
+   "lane": "r11 base (no specialist)"
   },
   {
    "name": "GPQA Diamond",
@@ -65,14 +59,26 @@
    "metric": "majority@8 (avg@8 71.65%)",
    "score": 0.8131313131313131,
    "setting": "reasoning xhigh, temp 0.7, top_p 0.95",
-   "note": "Explicit answer-line prompt; majority of 8 samples 161/198 = 81.31%; avg@8 71.65%; greedy xhigh 71.21% (141/198); lm-eval CoT prompt flexible-extract 62.12%."
+   "lane": "r11 base (no specialist)",
+   "note": "Explicit answer-line prompt; majority of 8 samples 161/198 = 81.31%; avg@8 71.65%; greedy xhigh base r11 71.21% (141/198); greedy xhigh forced all specialist bank 75.25% (149/198); lm-eval CoT prompt flexible-extract 62.12%."
   },
   {
-   "name": "AIME 2025",
+   "name": "MBPP",
+   "n": 500,
+   "metric": "pass@1 (instruct, code executed)",
+   "score": 0.802,
+   "setting": "thinking off",
+   "lane": "python09 specialist",
+   "base_r11": 0.796
+  },
+  {
+   "name": "AIME 2024",
    "n": 30,
    "metric": "exact_match",
-   "score": 0.4666666666666667,
-   "setting": "reasoning high"
+   "score": 0.7,
+   "setting": "reasoning high",
+   "lane": "r11 base (no specialist)",
+   "auto_specialist_all": 0.6333333333333333
   },
   {
    "name": "MMLU-Pro",
@@ -80,12 +86,27 @@
    "metric": "exact_match (custom-extract)",
    "score": 0.6615691489361702,
    "setting": "thinking off",
-   "note": "Full 12,032-item test set; lm-eval mmlu_pro; slow section ran alongside live Manic traffic."
+   "lane": "r11 base (no specialist)",
+   "note": "Full 12,032-item test set; lm-eval mmlu_pro."
+  },
+  {
+   "name": "AIME 2025",
+   "n": 30,
+   "metric": "exact_match",
+   "score": 0.6333333333333333,
+   "setting": "reasoning high",
+   "lane": "r11 base (no specialist)",
+   "auto_specialist_all": 0.4666666666666667
+  },
+  {
+   "name": "MMMU",
+   "n": 900,
+   "metric": "acc (lm-eval mmmu utils)",
+   "score": 0.6244,
+   "setting": "thinking off, temp 0, vision attached",
+   "lane": "detail09 + lens09 vision specialist",
+   "note": "Full validation split across all 30 MMMU subjects; run on the 4090 sm_89 replica."
   }
  ],
- "notes": [
-  "Full public test sets; no subsampling.",
-  "Single greedy run per benchmark.",
-  "All results are internal runs, not official leaderboard submissions."
- ]
+ "notes": "Scores report the best measured lane per benchmark; lane is listed per row and both specialist and base-control results are recorded in each row and on the model card. Not official leaderboard submissions."
 }

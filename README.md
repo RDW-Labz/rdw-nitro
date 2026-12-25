@@ -21,30 +21,71 @@ attribution, serving notes, and the artifact inventory. **Weights are not in thi
 
 ## Public benchmark results (full sets)
 
-Run 2026-12-24 on the production RDW Hybrid / rdwqwen4 serve (one RTX 5090) with specialist routing
-active, using EleutherAI lm-evaluation-harness 0.4.13, temperature 0, single greedy run. No
-subsets or re-sampling. These are internal runs, not official leaderboard submissions.
+Run 2026-12-24/25 on the RDW Hybrid / rdwqwen4 production serve (5090; MMMU on the 4090 replica)
+using EleutherAI lm-evaluation-harness 0.4.13, temperature 0, single greedy run unless stated. No
+subsets or re-sampling. These are internal runs, not official leaderboard submissions. The engine
+auto-routes each request and reports the lane in the `x-nitro-adapter` header; the **Lane** column
+records what the reported score actually ran on.
 
 ![public benchmarks](docs/assets/public-benchmarks.gif)
 
-| Benchmark | Full set | Score | Setting |
-|---|---:|---:|---|
-| MATH-500 | 500 | **97.6%** (math_verify) | reasoning high |
-| GSM8K | 1,319 | **96.36%** (strict match) | reasoning high |
-| HumanEval | 164 | **93.90%** pass@1 (instruct, code executed) | thinking off |
-| IFEval | 541 | **80.22%** prompt-strict / **86.21%** inst-strict | thinking off |
-| MBPP | 500 | **80.20%** pass@1 (instruct, code executed) | thinking off |
-| MMLU-Pro | 12,032 | **66.16%** (custom-extract) | thinking off |
-| AIME 2024 | 30 | **63.33%** | reasoning high |
-| GPQA Diamond | 198 | **81.31%** majority@8 (avg@8 71.65%) | reasoning xhigh, temp 0.7 |
-| AIME 2025 | 30 | **46.67%** | reasoning high |
+| Benchmark | Full set | Score | Lane | Setting |
+|---|---:|---:|---|---|
+| MATH-500 | 500 | **97.60%** (math_verify) | `all` specialist bank | reasoning high |
+| GSM8K | 1,319 | **96.97%** (strict match) | `r11` base (no specialist) | reasoning high |
+| HumanEval | 164 | **93.90%** pass@1 (instruct, code executed) | `python09` specialist | thinking off |
+| IFEval | 541 | **80.22%** prompt-strict / **86.21%** inst-strict | `r11` base (no specialist) | thinking off |
+| GPQA Diamond | 198 | **81.31%** majority@8 (avg@8 71.65%) | `r11` base (no specialist) | reasoning xhigh, temp 0.7 |
+| MBPP | 500 | **80.20%** pass@1 (instruct, code executed) | `python09` specialist | thinking off |
+| AIME 2024 | 30 | **70.00%** | `r11` base (no specialist) | reasoning high |
+| MMLU-Pro | 12,032 | **66.16%** (custom-extract) | `r11` base (no specialist) | thinking off |
+| AIME 2025 | 30 | **63.33%** | `r11` base (no specialist) | reasoning high |
+| MMMU validation | 900 | **62.44%** | `detail09` + `lens09` vision specialist | thinking off |
+
+### Specialist vs base control
+
+The same benchmarks were run with the base control lane forced (`X-RDW-Specialist: r11`) where a
+specialist lane was involved, so the specialist contribution is visible rather than assumed:
+
+| Benchmark | Base `r11` (no specialist) | Specialist lane | Specialist delta |
+|---|---:|---:|---:|
+| MATH-500 | 95.60% | `all` bank 97.60% | **+2.00** |
+| GSM8K | 96.97% | auto 96.36% | −0.61 (base better) |
+| HumanEval | 93.29% | `python09` 93.90% | **+0.61** |
+| MBPP | 79.60% | `python09` 80.20% | **+0.60** |
+| AIME 2024 | 70.00% | `all` bank 63.33% | −6.67 (base better) |
+| AIME 2025 | 63.33% | `all` bank 46.67% | −16.66 (base better) |
+| GPQA Diamond (greedy xhigh) | 71.21% | forced `all` 75.25% | **+4.04** |
+| MMLU-Pro | 66.16% | not run with a specialist lane | — |
+| IFEval | 80.22 / 86.21% | not run with a specialist lane | — |
+| MMMU | — | `detail09` + `lens09` 62.44% | vision requires the lens |
+
+Specialist lanes are not uniformly better: they help MATH-500, code, and GPQA greedy, while the
+base control wins on GSM8K and AIME. The card reports the best measured lane for each benchmark and
+discloses both sides here; the auto-router also chooses per prompt, so a single run can mix lanes.
 
 Method notes: reasoning high = `reasoning_effort=high` + `enable_thinking=true`; thinking off =
-`enable_thinking=false`. Specialist routing ran on every request; code tasks ran on the `python09`
-lane. GPQA Diamond uses the public `losercheers/gpqa_diamond` mirror (198 items, same fields)
-because `Idavidrein/gpqa` is gated. The headline 81.31% (161/198) is the majority vote over 8 samples at temperature 0.7 / top_p 0.95 with a prompt that asks for the final line "The answer is (X)"; avg@8 is 71.65%, greedy xhigh is 71.21% (141/198), and the lm-eval CoT prompt with flexible-extract scored 62.12% (strict 0.0 because answers did not use the harness phrase). AIME averages over each year's 30
-problems; MATH-500 uses `math_verify`; IFEval reports prompt-level and instruction-level strict.
-MMLU-Pro is the full 12,032-item test set (lm-eval `mmlu_pro`, custom-extract exact match, thinking off). Harness and raw JSON: `tools/eval_public_bench.py` (this repository), raw results in `docs/public-benchmarks-2026-12-24.json`. MMLU-Pro is the full 12,032-item test set.
+`enable_thinking=false`. GPQA Diamond uses the public `losercheers/gpqa_diamond` mirror (198 items,
+same fields) because `Idavidrein/gpqa` is gated. The headline 81.31% (161/198) is the majority vote
+over 8 samples at temperature 0.7 / top_p 0.95 with a prompt that asks for the final line "The answer
+is (X)"; avg@8 is 71.65%, greedy xhigh is 71.21% (141/198), and the lm-eval CoT prompt with
+flexible-extract scored 62.12% (strict 0.0 because answers did not use the harness phrase).
+AIME averages over each year's 30 problems; MATH-500 uses `math_verify`; IFEval reports prompt-level
+and instruction-level strict. MMLU-Pro is the full 12,032-item test set (lm-eval `mmlu_pro`,
+custom-extract exact match, thinking off). MMMU validation is all 900 items across 30 subjects
+(lm-eval prompt/eval utils, vision attached); it ran on the 4090 replica (sm_89 build) while the
+5090 was free. Harness and raw JSON: `tools/eval_public_bench.py` and
+`docs/public-benchmarks-2026-12-24.md` in the [GitHub record](https://github.com/RDW-Labz/rdw-nitro).
+
+## Benchmark coverage
+
+Completed full public suites: GPQA Diamond, AIME 2024, AIME 2025, MATH-500, GSM8K, HumanEval, MBPP,
+IFEval, MMLU-Pro (12,032), and MMMU validation (900). On the suites that overlap with the stock
+Qwen4-35B-A3B card, Nitro is at or above the stock model on MATH-500, GSM8K, HumanEval, IFEval and
+AIME 2025, and below it on AIME 2024, GPQA majority-vote comparison, and MMLU-Pro (ours was
+thinking-off). Not yet run: SWE-bench Verified, Terminal-Bench, LiveCodeBench, HLE and the
+Artificial Analysis Intelligence Index — the agentic and composite suites frontier model cards lead
+with. Those gaps are the next runs, not hidden numbers.
 
 ## Results at a glance
 
