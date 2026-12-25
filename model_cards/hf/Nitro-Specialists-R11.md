@@ -123,6 +123,40 @@ for the routed system (internal, self-reported):
 | `cuad` contract token F1 | 64.45 (48 cases) |
 | executable coding (`python09`) | 90 (20 cases) |
 
+The 74.08% routed eval150 result is internal. An internal review of that harness found the gain came
+largely from AIME math (10/30 to 20/30), scored with 5 thinking samples on reused items. It is not a
+broad win over DeepSeek-V4.1-Flash-1214: on the 90-case peer scorecard that model scores 93.89 against
+Nitro R11 Hybrid at 91.11, and on a 300-item knowledge test it recorded 66 fully correct responses
+versus 49 for Nitro.
+
+## Quickstart
+
+```bash
+pip install -U huggingface_hub transformers peft
+hf download RDWLabz/Nitro-Specialists-R11 --local-dir Nitro-Specialists-R11
+```
+
+`huggingface-cli download RDWLabz/Nitro-Specialists-R11 --local-dir Nitro-Specialists-R11` does the same on older `huggingface_hub` releases.
+
+Each adapter directory contains `adapter_model.safetensors` and `adapter_config.json`. The adapter
+configs name `Egzakta/Kvark-Sparkle-2.0-35B-A3B` as the base model. Load a specialist on that base.
+The catalog notes that adapter compatibility requires the matching base model, projection ordering and scaling metadata.
+
+```python
+from transformers import AutoModelForImageTextToText
+from peft import PeftModel
+
+base = AutoModelForImageTextToText.from_pretrained(
+    "Egzakta/Kvark-Sparkle-2.0-35B-A3B", trust_remote_code=True, dtype="bfloat16", device_map="auto"
+)
+switch = PeftModel.from_pretrained(
+    base, "RDWLabz/Nitro-Specialists-R11", subfolder="adapters/switch"
+)
+```
+
+The specialist lanes and routing numbers on this card were measured with the RDW Strata engine,
+not with this PEFT snippet.
+
 ## Limitations
 
 - All routing and specialist results are internal calibration data; automatic routing quality is
@@ -131,7 +165,8 @@ for the routed system (internal, self-reported):
 - Vision specialists are lightly evaluated: sampled video and still images each scored 5/10 in the
   450-case live run.
 - Specialist effects depend on the RDW Strata engine and the matching base/projection metadata.
-- No adapter weights or private training examples are included in this repository.
+- This repository hosts 19 specialist LoRA adapters under `adapters/` (920,316,337 bytes).
+  Private training examples are not included.
 
 ## Licence and attribution
 

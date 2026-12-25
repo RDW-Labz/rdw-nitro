@@ -10,13 +10,17 @@ records what the reported score actually ran on.
 
 ![public benchmarks](assets/public-benchmarks.gif)
 
+The chart plots GPQA Diamond as majority@8 (81.3%). The table headlines the greedy single-sample
+score, **71.21%** (141/198), and also reports majority@8 **81.31%** (161/198) and avg@8 71.65%.
+
 | Benchmark | Full set | Score | Lane | Setting |
 |---|---:|---:|---|---|
 | MATH-500 | 500 | **97.60%** (math_verify) | `all` specialist bank | reasoning high |
 | GSM8K | 1,319 | **96.97%** (strict match) | `r11` base (no specialist) | reasoning high |
 | HumanEval | 164 | **93.90%** pass@1 (instruct, code executed) | `python09` specialist | thinking off |
 | IFEval | 541 | **80.22%** prompt-strict / **86.21%** inst-strict | `r11` base (no specialist) | thinking off |
-| GPQA Diamond | 198 | **81.31%** majority@8 (avg@8 71.65%) | `r11` base (no specialist) | reasoning xhigh, temp 0.7 |
+| GPQA Diamond | 198 | **71.21%** greedy, single sample (141/198) | `r11` base (no specialist) | reasoning xhigh, temp 0 |
+| GPQA Diamond | 198 | 81.31% majority@8 (161/198); avg@8 71.65% | `r11` base (no specialist) | reasoning xhigh, temp 0.7, top_p 0.95 |
 | MBPP | 500 | **80.20%** pass@1 (instruct, code executed) | `python09` specialist | thinking off |
 | AIME 2024 | 30 | **70.00%** | `r11` base (no specialist) | reasoning high |
 | MMLU-Pro | 12,032 | **66.16%** (custom-extract) | `r11` base (no specialist) | thinking off |
@@ -42,15 +46,16 @@ specialist lane was involved, so the specialist contribution is visible rather t
 | MMMU | — | `detail09` + `lens09` 62.44% | vision requires the lens |
 
 Specialist lanes are not uniformly better: they help MATH-500, code, and GPQA greedy, while the
-base control wins on GSM8K and AIME. The card reports the best measured lane for each benchmark and
-discloses both sides here; the auto-router also chooses per prompt, so a single run can mix lanes.
+base control wins on GSM8K and AIME. Where a specialist lane scored higher, the table above reports
+that lane and names it; both sides are disclosed here. The auto-router also chooses per prompt, so a single run can mix lanes.
 
 Method notes: reasoning high = `reasoning_effort=high` + `enable_thinking=true`; thinking off =
 `enable_thinking=false`. GPQA Diamond uses the public `losercheers/gpqa_diamond` mirror (198 items,
-same fields) because `Idavidrein/gpqa` is gated. The headline 81.31% (161/198) is the majority vote
-over 8 samples at temperature 0.7 / top_p 0.95 with a prompt that asks for the final line "The answer
-is (X)"; avg@8 is 71.65%, greedy xhigh is 71.21% (141/198), and the lm-eval CoT prompt with
-flexible-extract scored 62.12% (strict 0.0 because answers did not use the harness phrase).
+same fields) because `Idavidrein/gpqa` is gated. The headline is greedy xhigh **71.21%** (141/198)
+at temperature 0. Majority vote over 8 samples at temperature 0.7 / top_p 0.95 is **81.31%**
+(161/198); avg@8 is 71.65%. Those sampled runs used a prompt that asks for the final line "The answer
+is (X)". The lm-eval CoT prompt with flexible-extract scored 62.12% (strict 0.0 because answers did
+not use the harness phrase).
 AIME averages over each year's 30 problems; MATH-500 uses `math_verify`; IFEval reports prompt-level
 and instruction-level strict. MMLU-Pro is the full 12,032-item test set (lm-eval `mmlu_pro`,
 custom-extract exact match, thinking off). MMMU validation is all 900 items across 30 subjects

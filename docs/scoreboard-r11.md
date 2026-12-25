@@ -41,6 +41,8 @@ size. Nitro leads on AIME (+6.67) and GPQA (+2.50), trails on SWE (-5.00) and vi
 A routed system that dispatches to the task specialists scores **74.08%** on the same internal
 harness, against R11 at **67.21%**.
 
+The 74.08% routed figure is internal and is not a broad win over the teacher model. An internal review of this harness found the gain came largely from AIME math (10/30 to 20/30), scored with 5 thinking samples on reused items. On the 90-case peer scorecard, DeepSeek-V4.1-Flash-1214 scores 93.89 against Nitro R11 Hybrid at 91.11. On a separate 300-item knowledge test, DeepSeek recorded 66 fully correct responses versus 49 for Nitro.
+
 ## Notes on reading these numbers
 
 - The routed 74.08% figure requires the specialist adapters and a router; it is not the base
