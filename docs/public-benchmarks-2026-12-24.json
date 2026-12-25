@@ -86,10 +86,20 @@
    "name": "MMLU-Pro",
    "n": 12032,
    "metric": "exact_match (custom-extract)",
+   "score": 0.812001329787234,
+   "setting": "reasoning high (thinking on)",
+   "lane": "r11 base (no specialist)",
+   "note": "Full 12,032-item test set; lm-eval mmlu_pro 5-shot CoT, max_gen_toks 1024; 9,770/12,032 correct = 81.20% weighted, 80.86% macro over the 14 subjects; split across the 5090 (10 subjects, 8,157 items) and the 4090 replica (4 subjects, 3,875 items).",
+   "thinking_off": 0.6615691489361702
+  },
+  {
+   "name": "MMLU-Pro",
+   "n": 12032,
+   "metric": "exact_match (custom-extract)",
    "score": 0.6615691489361702,
    "setting": "thinking off",
    "lane": "r11 base (no specialist)",
-   "note": "Full 12,032-item test set; lm-eval mmlu_pro."
+   "note": "Full 12,032-item test set; lm-eval mmlu_pro, thinking off control."
   },
   {
    "name": "AIME 2025",
@@ -110,5 +120,5 @@
    "note": "Full validation split across all 30 MMMU subjects; run on the 4090 sm_89 replica."
   }
  ],
- "notes": "Scores report the best measured lane per benchmark; lane is listed per row and both specialist and base-control results are recorded in each row and on the model card. GPQA Diamond headlines greedy 71.21% (141/198) alongside majority@8 81.31% (161/198) and avg@8 71.65%. AIME 2025 is 63.33% on base R11; 46.67% is the specialist `all` bank. Not official leaderboard submissions."
+ "notes": "Scores report the best measured lane per benchmark; lane is listed per row and both specialist and base-control results are recorded in each row and on the model card. GPQA Diamond headlines greedy 71.21% (141/198) alongside majority@8 81.31% (161/198) and avg@8 71.65%. AIME 2025 is 63.33% on base R11; 46.67% is the specialist `all` bank. MMLU-Pro is 81.20% thinking on (9,770/12,032) and 66.16% thinking off. Not official leaderboard submissions."
 }

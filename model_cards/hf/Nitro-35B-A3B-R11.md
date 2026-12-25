@@ -31,6 +31,7 @@ tags:
 [![MATH-500](https://img.shields.io/badge/MATH--500-97.6%25-3fb950?style=flat-square)](#public-benchmark-results-full-sets)
 [![HumanEval](https://img.shields.io/badge/HumanEval-93.9%25-3fb950?style=flat-square)](#public-benchmark-results-full-sets)
 [![GPQA-D greedy](https://img.shields.io/badge/GPQA--D-71.2%25%20greedy%20%C2%B7%2081.3%25%20maj%408-58a6ff?style=flat-square)](#public-benchmark-results-full-sets)
+[![MMLU-Pro](https://img.shields.io/badge/MMLU--Pro-81.2%25-3fb950?style=flat-square)](#public-benchmark-results-full-sets)
 [![context](https://img.shields.io/badge/context-262%2C144-8b949e?style=flat-square)](#model-details)
 [![upstream](https://img.shields.io/badge/upstream-Apache--2.0-6e7781?style=flat-square)](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/LICENSE-APACHE-2.0)
 
@@ -77,7 +78,8 @@ tokenizer and processor files in this repository.
 
 ## Public benchmark results (full sets)
 
-Run 2026-12-24/25 on the RDW Hybrid / rdwqwen4 production serve (5090; MMMU on the 4090 replica)
+Run 2026-12-24/25 on the RDW Hybrid / rdwqwen4 production serve (5090; MMLU-Pro thinking-on split
+across the 5090 and the 4090 replica; MMMU on the 4090 replica)
 using EleutherAI lm-evaluation-harness 0.4.13, temperature 0, single greedy run unless stated. No
 subsets or re-sampling. These are internal runs, not official leaderboard submissions. The engine
 auto-routes each request and reports the lane in the `x-nitro-adapter` header; the **Lane** column
@@ -96,9 +98,10 @@ score, **71.21%** (141/198), and also reports majority@8 **81.31%** (161/198) an
 | IFEval | 541 | **80.22%** prompt-strict / **86.21%** inst-strict | `r11` base (no specialist) | thinking off |
 | GPQA Diamond | 198 | **71.21%** greedy, single sample (141/198) | `r11` base (no specialist) | reasoning xhigh, temp 0 |
 | GPQA Diamond | 198 | 81.31% majority@8 (161/198); avg@8 71.65% | `r11` base (no specialist) | reasoning xhigh, temp 0.7, top_p 0.95 |
+| MMLU-Pro | 12,032 | **81.20%** (custom-extract, 9,770/12,032) | `r11` base (no specialist) | reasoning high (thinking on) |
 | MBPP | 500 | **80.20%** pass@1 (instruct, code executed) | `python09` specialist | thinking off |
 | AIME 2024 | 30 | **70.00%** | `r11` base (no specialist) | reasoning high |
-| MMLU-Pro | 12,032 | **66.16%** (custom-extract) | `r11` base (no specialist) | thinking off |
+| MMLU-Pro | 12,032 | 66.16% (custom-extract) | `r11` base (no specialist) | thinking off |
 | AIME 2025 | 30 | **63.33%** | `r11` base (no specialist) | reasoning high |
 | MMMU validation | 900 | **62.44%** | `detail09` + `lens09` vision specialist | thinking off |
 
@@ -116,7 +119,7 @@ specialist lane was involved, so the specialist contribution is visible rather t
 | AIME 2024 | 70.00% | `all` bank 63.33% | −6.67 (base better) |
 | AIME 2025 | 63.33% | `all` bank 46.67% | −16.66 (base better) |
 | GPQA Diamond (greedy xhigh) | 71.21% | forced `all` 75.25% | **+4.04** |
-| MMLU-Pro | 66.16% | not run with a specialist lane | — |
+| MMLU-Pro | 66.16% thinking off / 81.20% thinking on | not run with a specialist lane | — |
 | IFEval | 80.22 / 86.21% | not run with a specialist lane | — |
 | MMMU | — | `detail09` + `lens09` 62.44% | vision requires the lens |
 
@@ -133,7 +136,9 @@ is (X)". The lm-eval CoT prompt with flexible-extract scored 62.12% (strict 0.0 
 not use the harness phrase).
 AIME averages over each year's 30 problems; MATH-500 uses `math_verify`; IFEval reports prompt-level
 and instruction-level strict. MMLU-Pro is the full 12,032-item test set (lm-eval `mmlu_pro`,
-custom-extract exact match, thinking off). MMMU validation is all 900 items across 30 subjects
+custom-extract exact match): **81.20%** (9,770/12,032; 80.86% macro over the 14 subjects) with
+reasoning high / thinking on, split across the 5090 (10 subjects, 8,157 items) and the 4090 replica
+(4 subjects, 3,875 items), and 66.16% thinking off. MMMU validation is all 900 items across 30 subjects
 (lm-eval prompt/eval utils, vision attached); it ran on the 4090 replica (sm_89 build) while the
 5090 was free. Harness and raw JSON: `tools/eval_public_bench.py` and
 `docs/public-benchmarks-2026-12-24.md` in the [GitHub record](https://github.com/RDW-Labz/rdw-nitro).
@@ -143,8 +148,8 @@ custom-extract exact match, thinking off). MMMU validation is all 900 items acro
 Completed full public suites: GPQA Diamond, AIME 2024, AIME 2025, MATH-500, GSM8K, HumanEval, MBPP,
 IFEval, MMLU-Pro (12,032), and MMMU validation (900). On the suites that overlap with the stock
 Qwen4-35B-A3B card, Nitro is at or above the stock model on MATH-500, GSM8K, HumanEval, IFEval and
-AIME 2025, and below it on AIME 2024, GPQA majority-vote comparison, and MMLU-Pro (ours was
-thinking-off). Not yet run: SWE-bench Verified, Terminal-Bench, LiveCodeBench, HLE and the
+AIME 2025, and below it on AIME 2024 and GPQA majority-vote comparison; MMLU-Pro was run both
+thinking off (66.16%) and thinking on (81.20%). Not yet run: SWE-bench Verified, Terminal-Bench, LiveCodeBench, HLE and the
 Artificial Analysis Intelligence Index — the agentic and composite suites frontier model cards lead
 with. Those gaps are the next runs, not hidden numbers.
 
