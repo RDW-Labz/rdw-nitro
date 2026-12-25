@@ -26,8 +26,12 @@ repository holds the R11 best checkpoint (`best_hf_final`) in BF16.
 
 On RDW Labz's internal 150-item harness, R11 ties stock Qwen4-35B-A3B: 67.21% against 67.50%
 weighted, 99/150 each. The story is speed and the specialists. R11 decodes at 420.9 tok/s
-single-stream on one RTX 5090 under the RDW Strata native Rust engine, and its task-specialist
-banks raise the routed system to 74.08% on the same harness.
+peak median (388.13 tok/s warm) single-stream on one RTX 5090 with quantized `native5/all.gguf`
+in a serial queue under the RDW Strata native Rust engine, and its task-specialist banks raise
+the routed system to 74.08% on the same harness. That 74.08% figure is internal eval150 and is
+not a broad win over DeepSeek-V4.1-Flash-1214. The quantized GGUF and NVFP4 builds are not
+public yet; the live public weights are the BF16 shards, R11 LoRA and DFlash2 head on
+[`RDWLabz/Nitro-35B-A3B-R11`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11).
 
 Every number on this card is an RDW Labz internal measurement. None is a public leaderboard
 result.
@@ -36,7 +40,7 @@ result.
 
 | What | Result | Measured on |
 |---|---|---|
-| Decode speed | **420.9 tok/s** single-stream | One RTX 5090 (32 GB), RDW Strata native Rust engine, 262,144-token context |
+| Decode speed | **420.9 tok/s** single-stream (388.13 tok/s warm) | One RTX 5090 (32 GB), quantized `native5/all.gguf`, serial queue, 262,144-token context |
 | Quality, eval150 | **67.21%** weighted, **99/150** unweighted | Internal 150-item harness. Stock Qwen4-35B-A3B on the same harness: 67.50%, 99/150 (a tie) |
 | Specialists | switch **99.29%**, portable **97.62%**, route **+58.7 pts**, contracts/CUAD **+32.1 pts** | Paired internal evaluations |
 | Specialist-routed system | **74.08%** against 67.21% for R11 greedy | Same internal harness |
@@ -67,7 +71,7 @@ The engine:
 | Speculation | MTP drafting |
 | PLE table | Host RAM |
 | Vision | Enabled (`--vision`) |
-| Decode speed | 420.9 tok/s single-stream (non-stream wall, 256 completion tokens, median of three) |
+| Decode speed | 420.9 tok/s peak median single-stream on quantized `native5/all.gguf` in a serial queue (388.13 tok/s warm) |
 
 The engine serves the GGUF build
 ([`RDWLabz/rdw-nitro-35b-a3b-GGUF`](https://huggingface.co/RDWLabz/rdw-nitro-35b-a3b-GGUF)) and
@@ -160,12 +164,15 @@ In paired internal evaluations the specialists score: switch 99.29%, portable 97
 +58.7 points and contracts/CUAD +32.1 points. A routed system that dispatches to the
 specialists scores **74.08%** on the eval150 harness, against 67.21% for R11 greedy. The 74.08%
 figure needs the specialist adapters and a router; it is not the score of this checkpoint alone.
+It is an internal eval150 result and is not a broad win over DeepSeek-V4.1-Flash-1214.
 
 ### Serving speed
 
 One RTX 5090 (32 GB), RDW Strata native engine, `--max-context 262144`, `--kv int8`, MTP
-speculation: **420.9 tok/s single-stream** (non-stream wall, 256 completion tokens, median of
-three trials). This is a single-machine measurement.
+speculation on quantized `native5/all.gguf`: **420.9 tok/s** peak median single-stream
+(non-stream wall, 256 completion tokens, median of three trials); warm run **388.13 tok/s**.
+The engine has no continuous batching and serves a serial queue. This is a single-machine
+measurement. The quantized GGUF build is not public yet.
 
 ### bench2 screen (2026-12-24)
 

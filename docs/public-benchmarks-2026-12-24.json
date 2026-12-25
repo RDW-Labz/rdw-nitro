@@ -56,11 +56,13 @@
   {
    "name": "GPQA Diamond",
    "n": 198,
-   "metric": "majority@8 (avg@8 71.65%)",
-   "score": 0.8131313131313131,
-   "setting": "reasoning xhigh, temp 0.7, top_p 0.95",
+   "metric": "greedy xhigh (141/198); majority@8 81.31%; avg@8 71.65%",
+   "score": 0.7121212121212122,
+   "setting": "reasoning xhigh, temp 0",
    "lane": "r11 base (no specialist)",
-   "note": "Explicit answer-line prompt; majority of 8 samples 161/198 = 81.31%; avg@8 71.65%; greedy xhigh base r11 71.21% (141/198); greedy xhigh forced all specialist bank 75.25% (149/198); lm-eval CoT prompt flexible-extract 62.12%."
+   "majority_at_8": 0.8131313131313131,
+   "avg_at_8": 0.7165,
+   "note": "Headline is greedy xhigh 141/198 = 71.21% at temperature 0. Explicit answer-line prompt; majority of 8 samples 161/198 = 81.31%; avg@8 71.65%; greedy xhigh forced all specialist bank 75.25% (149/198); lm-eval CoT prompt flexible-extract 62.12%."
   },
   {
    "name": "MBPP",
@@ -108,5 +110,5 @@
    "note": "Full validation split across all 30 MMMU subjects; run on the 4090 sm_89 replica."
   }
  ],
- "notes": "Scores report the best measured lane per benchmark; lane is listed per row and both specialist and base-control results are recorded in each row and on the model card. Not official leaderboard submissions."
+ "notes": "Scores report the best measured lane per benchmark; lane is listed per row and both specialist and base-control results are recorded in each row and on the model card. GPQA Diamond headlines greedy 71.21% (141/198) alongside majority@8 81.31% (161/198) and avg@8 71.65%. AIME 2025 is 63.33% on base R11; 46.67% is the specialist `all` bank. Not official leaderboard submissions."
 }

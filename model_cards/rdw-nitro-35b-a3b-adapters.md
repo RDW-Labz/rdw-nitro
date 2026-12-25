@@ -34,8 +34,10 @@ Use these specialists with the **RDW Strata native Rust engine** (`rdwqwen4`), w
 as banks and serves them as lanes next to the R11 model, with the **vision encoder enabled**.
 The recommended set is `switch`, `route`, `portable`, `cuad` and `company`, plus the code lane
 `python09`. The engine serves the model natively with MTP speculation, keeps the PLE table in
-host RAM and runs a 262,144-token context; R11 measured **420.9 tok/s single-stream** on one RTX
-5090 (32 GB).
+host RAM and runs a 262,144-token context; R11 measured **420.9 tok/s** peak median
+single-stream (388.13 tok/s warm) on one RTX 5090 (32 GB) with quantized `native5/all.gguf` in
+a serial queue. The live specialist adapters are the 19 files under `adapters/` on
+[`RDWLabz/Nitro-Specialists-R11`](https://huggingface.co/RDWLabz/Nitro-Specialists-R11).
 
 `python09` is an engine-side bank and is not one of the six adapters in this repository. The
 engine is an RDW Labz component and is not included here; serving notes are in
@@ -77,7 +79,8 @@ All figures below are RDW Labz internal evaluations. They are not public-leaderb
 | `company` | No result reported; treat as experimental |
 
 A routed system that dispatches to the specialists scores **74.08%** on the internal eval150
-harness, against 67.21% for R11 greedy. That figure needs these adapters and a router.
+harness, against 67.21% for R11 greedy. That figure needs these adapters and a router. It is an
+internal eval150 result and is not a broad win over DeepSeek-V4.1-Flash-1214.
 
 ### R11
 

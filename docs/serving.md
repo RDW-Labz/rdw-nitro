@@ -7,11 +7,14 @@
 
 | Metric | Value |
 |---|---|
-| Decode, single stream | 420.9 tok/s |
+| Decode, single stream | 420.9 tok/s (peak median of three 256-token runs) |
+| Decode, warm run | 388.13 tok/s (ten 256-token responses after warmup, 18 December 2026) |
 | Context window | 262,144 tokens |
 
+**420.9 tok/s** is the peak median of three 256-token single-stream runs on one RTX 5090 (32 GB); the warm run was **388.13 tok/s** over ten 256-token responses (18 December 2026). That measurement used the quantized `native5/all.gguf` build with MTP drafting (`--spec 2`), the base MTP head, and the PLE table in host RAM. The engine has no continuous batching: it generates one request at a time in a serial queue. The BF16 safetensors checkpoint (3 shards), the R11 LoRA adapter and the DFlash2 draft head are public on [`RDWLabz/Nitro-35B-A3B-R11`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11). The quantized `native5` GGUF and NVFP4 builds are not public yet, so the 420.9 tok/s figure cannot be reproduced from the files that are public today. The BF16 checkpoint is not the artifact that was timed. The recommended Hybrid runtime can use the DFlash2 draft head; this 420.9 tok/s figure is an MTP measurement, not a DFlash2 measurement.
+
 The model is a 35B-total / 3B-active MoE, so it fits one 32 GB consumer GPU in the native GGUF
-build: expert blocks are streamed from a host-side cache, the 20.5B-parameter PLE (n-gram
+build (`native5/all.gguf`, not yet public): expert blocks are streamed from a host-side cache, the 20.5B-parameter PLE (n-gram
 embedding) table is kept in host RAM, and multi-token prediction (MTP) speculation is enabled.
 
 ## Engine configuration (as served)
@@ -29,6 +32,6 @@ embedding) table is kept in host RAM, and multi-token prediction (MTP) speculati
 
 - The engine, pack layout and profile are RDW Labz internal components and are not part of this
   repository; the numbers above describe what was measured, not a turnkey install.
-- The GGUF release artifact is the portable form of the same checkpoint; the base PLE GGUF and
-  MTP draft files are base-model components required alongside it.
+- The quantized `native5` GGUF is the portable form of the same checkpoint and is not public yet.
+  The base PLE GGUF and MTP draft files are base-model components required alongside it.
 - Context 262,144 is the configured window.

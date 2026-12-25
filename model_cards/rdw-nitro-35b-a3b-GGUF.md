@@ -34,7 +34,9 @@ Serve these files with the **RDW Strata native Rust engine** (`rdwqwen4`), with 
 encoder enabled** and the **task-specialist banks loaded** (`switch`, `route`, `portable`,
 `cuad`, `company`, plus the code lane `python09`). This is the recommended path. The engine
 serves the model natively with MTP speculation, keeps the PLE table in host RAM and runs a
-262,144-token context. Measured on one RTX 5090 (32 GB): **420.9 tok/s single-stream**.
+262,144-token context. Measured on one RTX 5090 (32 GB): **420.9 tok/s** peak median
+single-stream (388.13 tok/s warm) on quantized `native5/all.gguf` in a serial queue with MTP
+drafting. This GGUF repository is not public yet.
 
 The engine is an RDW Labz component and is not included in this repository. The serving
 configuration is in
@@ -105,13 +107,15 @@ This is a tie at this size. The story is speed and the specialists.
 | contracts / CUAD | +32.1 points |
 
 The specialist-routed system scores **74.08%** on the eval150 harness, against 67.21% for R11
-greedy. That figure needs the specialist adapters and a router.
+greedy. That figure needs the specialist adapters and a router. It is an internal eval150 result
+and is not a broad win over DeepSeek-V4.1-Flash-1214.
 
 ### Serving speed
 
 One RTX 5090 (32 GB), RDW Strata native engine, `--max-context 262144`, `--kv int8`, MTP
-speculation: **420.9 tok/s single-stream** (non-stream wall, 256 completion tokens, median of
-three trials).
+speculation on quantized `native5/all.gguf`: **420.9 tok/s** peak median single-stream
+(non-stream wall, 256 completion tokens, median of three trials); warm run **388.13 tok/s**.
+The engine has no continuous batching and serves a serial queue. This GGUF build is not public yet.
 
 ### bench2 screen (2026-12-24)
 

@@ -7,7 +7,7 @@
 [![decode](https://img.shields.io/badge/decode-420.9%20tok%2Fs-3fb950?style=flat-square)](#serving-measurements-internal-one-rtx-5090-32-gb)
 [![MATH-500](https://img.shields.io/badge/MATH--500-97.6%25-3fb950?style=flat-square)](#public-benchmark-results-full-sets)
 [![HumanEval](https://img.shields.io/badge/HumanEval-93.9%25-3fb950?style=flat-square)](#public-benchmark-results-full-sets)
-[![GPQA-D](https://img.shields.io/badge/GPQA--D-81.3%25-58a6ff?style=flat-square)](#public-benchmark-results-full-sets)
+[![GPQA-D greedy](https://img.shields.io/badge/GPQA--D-71.2%25%20greedy%20%C2%B7%2081.3%25%20maj%408-58a6ff?style=flat-square)](#public-benchmark-results-full-sets)
 [![context](https://img.shields.io/badge/context-262%2C144-8b949e?style=flat-square)](#model-at-a-glance)
 [![upstream](https://img.shields.io/badge/upstream-Apache--2.0-6e7781?style=flat-square)](LICENSE-APACHE-2.0)
 
@@ -16,8 +16,57 @@
 (Apache-2.0) — a 35B-total / 3B-active sparse MoE Qwen4 model. The R11 checkpoint is the best
 checkpoint of the RDW-Nitro line (`best_hf_final`).
 
-This repository is the public record: the verified internal evaluation numbers, licence and
-attribution, serving notes, and the artifact inventory. **Weights are not in this repository.**
+This repository is the public record: the evaluation numbers, licence and attribution, serving notes,
+and the artifact inventory. **Weights are not in this GitHub repository.** They are on Hugging Face:
+
+- [`RDWLabz/Nitro-35B-A3B-R11`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11): R11 BF16 checkpoint (3 shards), R11 LoRA adapter (`adapter_r11/`), DFlash2 draft head (`dflash2/`)
+- [`RDWLabz/Nitro-Specialists-R11`](https://huggingface.co/RDWLabz/Nitro-Specialists-R11): 19 specialist LoRA adapters under `adapters/`
+- [`RDWLabz/RDW-Hybrid`](https://huggingface.co/RDWLabz/RDW-Hybrid): compiled engine binaries under `bin/`
+
+## Quickstart
+
+```bash
+pip install -U huggingface_hub transformers peft
+hf download RDWLabz/Nitro-35B-A3B-R11 --local-dir Nitro-35B-A3B-R11
+hf download RDWLabz/Nitro-Specialists-R11 --local-dir Nitro-Specialists-R11
+hf download RDWLabz/RDW-Hybrid --local-dir RDW-Hybrid
+```
+
+On older `huggingface_hub` releases, the same downloads are:
+
+```bash
+huggingface-cli download RDWLabz/Nitro-35B-A3B-R11 --local-dir Nitro-35B-A3B-R11
+huggingface-cli download RDWLabz/Nitro-Specialists-R11 --local-dir Nitro-Specialists-R11
+huggingface-cli download RDWLabz/RDW-Hybrid --local-dir RDW-Hybrid
+```
+
+The three BF16 shards (`model-00001-of-00003.safetensors` … `model-00003-of-00003.safetensors`) are the merged R11 checkpoint.
+`adapter_r11/` is the R11 LoRA for the base model `Egzakta/Kvark-Sparkle-2.0-35B-A3B`; do not apply it on top of the merged checkpoint.
+`dflash2/` is the DFlash2 speculative draft head.
+`Nitro-Specialists-R11` stores 19 specialist adapters under `adapters/`.
+`RDW-Hybrid` stores `bin/rdw-cuda-sm120`, `bin/rdw-cuda-sm89` and `bin/rdw-sampled`.
+
+```python
+from transformers import AutoModelForImageTextToText, AutoProcessor
+from peft import PeftModel
+
+repo = "RDWLabz/Nitro-35B-A3B-R11"
+processor = AutoProcessor.from_pretrained(repo, trust_remote_code=True)
+model = AutoModelForImageTextToText.from_pretrained(
+    repo, trust_remote_code=True, dtype="bfloat16", device_map="auto"
+)
+
+# R11 LoRA on the base model, not on the merged checkpoint:
+base = AutoModelForImageTextToText.from_pretrained(
+    "Egzakta/Kvark-Sparkle-2.0-35B-A3B", trust_remote_code=True, dtype="bfloat16", device_map="auto"
+)
+r11 = PeftModel.from_pretrained(base, repo, subfolder="adapter_r11")
+```
+
+These snippets load the reference weights. They are not the serving path behind the speed figure.
+Loading `qwen4_moe` needs a transformers build that supports this architecture, plus the custom
+tokenizer and processor files on the Hugging Face checkpoint.
+
 
 ## Public benchmark results (full sets)
 
@@ -29,13 +78,17 @@ records what the reported score actually ran on.
 
 ![public benchmarks](docs/assets/public-benchmarks.gif)
 
+The chart plots GPQA Diamond as majority@8 (81.3%). The table headlines the greedy single-sample
+score, **71.21%** (141/198), and also reports majority@8 **81.31%** (161/198) and avg@8 71.65%.
+
 | Benchmark | Full set | Score | Lane | Setting |
 |---|---:|---:|---|---|
 | MATH-500 | 500 | **97.60%** (math_verify) | `all` specialist bank | reasoning high |
 | GSM8K | 1,319 | **96.97%** (strict match) | `r11` base (no specialist) | reasoning high |
 | HumanEval | 164 | **93.90%** pass@1 (instruct, code executed) | `python09` specialist | thinking off |
 | IFEval | 541 | **80.22%** prompt-strict / **86.21%** inst-strict | `r11` base (no specialist) | thinking off |
-| GPQA Diamond | 198 | **81.31%** majority@8 (avg@8 71.65%) | `r11` base (no specialist) | reasoning xhigh, temp 0.7 |
+| GPQA Diamond | 198 | **71.21%** greedy, single sample (141/198) | `r11` base (no specialist) | reasoning xhigh, temp 0 |
+| GPQA Diamond | 198 | 81.31% majority@8 (161/198); avg@8 71.65% | `r11` base (no specialist) | reasoning xhigh, temp 0.7, top_p 0.95 |
 | MBPP | 500 | **80.20%** pass@1 (instruct, code executed) | `python09` specialist | thinking off |
 | AIME 2024 | 30 | **70.00%** | `r11` base (no specialist) | reasoning high |
 | MMLU-Pro | 12,032 | **66.16%** (custom-extract) | `r11` base (no specialist) | thinking off |
@@ -61,15 +114,16 @@ specialist lane was involved, so the specialist contribution is visible rather t
 | MMMU | — | `detail09` + `lens09` 62.44% | vision requires the lens |
 
 Specialist lanes are not uniformly better: they help MATH-500, code, and GPQA greedy, while the
-base control wins on GSM8K and AIME. The card reports the best measured lane for each benchmark and
-discloses both sides here; the auto-router also chooses per prompt, so a single run can mix lanes.
+base control wins on GSM8K and AIME. Where a specialist lane scored higher, the table above reports
+that lane and names it; both sides are disclosed here. The auto-router also chooses per prompt, so a single run can mix lanes.
 
 Method notes: reasoning high = `reasoning_effort=high` + `enable_thinking=true`; thinking off =
 `enable_thinking=false`. GPQA Diamond uses the public `losercheers/gpqa_diamond` mirror (198 items,
-same fields) because `Idavidrein/gpqa` is gated. The headline 81.31% (161/198) is the majority vote
-over 8 samples at temperature 0.7 / top_p 0.95 with a prompt that asks for the final line "The answer
-is (X)"; avg@8 is 71.65%, greedy xhigh is 71.21% (141/198), and the lm-eval CoT prompt with
-flexible-extract scored 62.12% (strict 0.0 because answers did not use the harness phrase).
+same fields) because `Idavidrein/gpqa` is gated. The headline is greedy xhigh **71.21%** (141/198)
+at temperature 0. Majority vote over 8 samples at temperature 0.7 / top_p 0.95 is **81.31%**
+(161/198); avg@8 is 71.65%. Those sampled runs used a prompt that asks for the final line "The answer
+is (X)". The lm-eval CoT prompt with flexible-extract scored 62.12% (strict 0.0 because answers did
+not use the harness phrase).
 AIME averages over each year's 30 problems; MATH-500 uses `math_verify`; IFEval reports prompt-level
 and instruction-level strict. MMLU-Pro is the full 12,032-item test set (lm-eval `mmlu_pro`,
 custom-extract exact match, thinking off). MMMU validation is all 900 items across 30 subjects
@@ -96,7 +150,7 @@ with. Those gaps are the next runs, not hidden numbers.
 | eval150 | **67.21%** weighted, **99/150** | Internal harness, 22 Dec 2026; stock Qwen4-35B-A3B 67.50%, 99/150 |
 | Specialist-routed system | **74.08%** vs 67.21% R11 greedy | Same eval150 harness |
 | bench2 screen | **27/28** semantic category-routed; 25/28 default | Internal 28-task screen, 24 Dec 2026 |
-| Decode speed | **420.9 tok/s** single-stream | One RTX 5090 (32 GB), RDW Strata native Rust engine, 262,144-token context |
+| Decode speed | **420.9 tok/s** single-stream (388.13 tok/s warm) | One RTX 5090 (32 GB), quantized `native5/all.gguf`, serial queue, 262,144-token context |
 
 All figures are RDW Labz internal measurements, not public-leaderboard results.
 
@@ -132,8 +186,9 @@ experts, routers, vision encoder, MTP head, PLE table — are carried from the b
 R11 training meta (from the exported checkpoint): 160 steps, 5,477 dataset sequences, 57,016,320
 trainable parameters, final train loss 0.1464.
 
-The line also ships five task specialists (LoRA adapters and a routed "specialist build"):
-`switch`, `route`, `portable`, `cuad`, `company`.
+The live specialist repository hosts 19 LoRA adapters under `adapters/`, including the original
+text lanes `switch`, `route`, `portable`, `cuad` and `company`, plus later code, reasoning and
+vision lanes. See [`RDWLabz/Nitro-Specialists-R11`](https://huggingface.co/RDWLabz/Nitro-Specialists-R11).
 
 ## Evaluation record — all internal
 
@@ -161,6 +216,8 @@ a tie at this size. The story is speed and the specialists.
 A routed system using the specialists ("Deepcheck" routed system, internal) scores **74.08%** on
 the same harness against R11 at **67.21%**.
 
+The 74.08% routed figure is an internal eval150 result for a system that uses the specialist adapters and a router. It is not the base R11 checkpoint, and it is not a broad win over the teacher model. An internal review of this harness found the gain came largely from AIME math (10/30 to 20/30), scored with 5 thinking samples on reused items. On the 90-case peer scorecard, DeepSeek-V4.1-Flash-1214 scores 93.89 against Nitro R11 Hybrid at 91.11. On a separate 300-item knowledge test, DeepSeek recorded 66 fully correct responses versus 49 for Nitro.
+
 ### Specialist evaluations (paired internal)
 
 | Specialist | Result |
@@ -174,11 +231,11 @@ the same harness against R11 at **67.21%**.
 
 | Metric | Value |
 |---|---|
-| Decode, single stream | 420.9 tok/s |
+| Decode, single stream | 420.9 tok/s (peak median of three 256-token runs) |
+| Decode, warm run | 388.13 tok/s (ten 256-token responses after warmup, 18 December 2026) |
 | Context window | 262,144 tokens |
 
-These are single-machine measurements on one consumer RTX 5090 with the RDW Strata native
-engine (GGUF `all.gguf` + MTP speculation + PLE table in host RAM). See `docs/serving.md`.
+**420.9 tok/s** is the peak median of three 256-token single-stream runs on one RTX 5090 (32 GB); the warm run was **388.13 tok/s** over ten 256-token responses (18 December 2026). The serving record for that measurement (`docs/serving.md`) is the quantized `native5/all.gguf` build with MTP drafting (`--spec 2`), the base MTP head, and the PLE table in host RAM. The engine has no continuous batching: it generates one request at a time in a serial queue. The BF16 safetensors checkpoint (3 shards), the R11 LoRA adapter and the DFlash2 draft head are public on [`RDWLabz/Nitro-35B-A3B-R11`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11). The quantized `native5` GGUF and NVFP4 builds are not public yet, so the 420.9 tok/s figure cannot be reproduced from the files that are public today. The BF16 checkpoint is not the artifact that was timed. See `docs/serving.md`.
 
 ## Licence and attribution
 
@@ -199,7 +256,7 @@ engine (GGUF `all.gguf` + MTP speculation + PLE table in host RAM). See `docs/se
 |---|---|
 | `docs/scoreboard-r11.md` | R11 internal scoreboard (eval150) |
 | `docs/serving.md` | How the model is served (engine flags, speed, context) |
-| `model_cards/` | Hugging Face model cards prepared for release (BF16, GGUF, NVFP4, adapters) |
+| `model_cards/` | Earlier staging cards for BF16, GGUF, NVFP4 and adapters; those staging repos are not the live public uploads |
 | `tools/publish_hf_cards.py` | Pushes model cards + licence files to the live HF repos |
 | `tools/create_hf_repos.py` | Creates HF repos (private) and uploads cards only — no weights |
 | `model_cards/hf/` | Live HF cards for Nitro-35B-A3B-R11, Nitro-Specialists-R11, RDW-Hybrid |
@@ -208,3 +265,6 @@ engine (GGUF `all.gguf` + MTP speculation + PLE table in host RAM). See `docs/se
 
 - 2026-12-19: public record staged; numbers superseded by the 2026-12-22 eval150 retest.
 - 2026-12-22: this record updated with the verified eval150 retest figures and made public.
+- 2026-12-24: BF16 checkpoint, R11 LoRA, DFlash2 draft head, 19 specialist adapters and engine binaries uploaded to the three public Hugging Face repos.
+- 2026-12-24: launch pass. GPQA Diamond now leads with the greedy single-sample score, speed is tied to the quantized `native5` GGUF build, and the specialist and Hybrid cards describe the files they host.
+- Not public yet: quantized `native5` GGUF and NVFP4 builds.

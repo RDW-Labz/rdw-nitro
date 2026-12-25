@@ -30,7 +30,8 @@ stack), Rust revision `9b16cd6`, tested with RDW-Nitro-35B-A3B R11 on one RTX 50
 
 **This is the recommended runtime for RDW-Nitro R11.** It serves the model natively with
 DFlash2 speculative decoding, PLE in host RAM, an INT8 KV cache, the vision encoder with Lens
-projection updates, and the task-specialist banks loaded as selectable lanes.
+projection updates, and the task-specialist banks loaded as selectable lanes. The 420.9 tok/s
+measurement below used MTP drafting on quantized `native5/all.gguf`, not DFlash2.
 
 ## Stack
 
@@ -51,16 +52,28 @@ card at [`RDWLabz/Nitro-35B-A3B-R11`](https://huggingface.co/RDWLabz/Nitro-35B-A
 specialist catalog at
 [`RDWLabz/Nitro-Specialists-R11`](https://huggingface.co/RDWLabz/Nitro-Specialists-R11).
 
+## Download
+
+```bash
+hf download RDWLabz/RDW-Hybrid --local-dir RDW-Hybrid
+```
+
+`huggingface-cli download RDWLabz/RDW-Hybrid --local-dir RDW-Hybrid` does the same on older `huggingface_hub` releases.
+
+The binaries are `bin/rdw-cuda-sm120`, `bin/rdw-cuda-sm89` and `bin/rdw-sampled`. This repository does not include engine source or install instructions.
+
 ## Measured performance
 
 | Metric | Result | Conditions |
 |---|---|---|
-| Decode, single stream | **420.9 tok/s** | One RTX 5090 (32 GB), 256 completion tokens, non-stream wall, median of three trials |
+| Decode, single stream | **420.9 tok/s** | One RTX 5090 (32 GB), quantized `native5/all.gguf`, MTP `--spec 2`, serial queue, 256 completion tokens, median of three trials |
 | Decode, warm run | 388.13 tok/s | Ten 256-token responses after warmup, 18 December 2026 |
 | Context | 262,144 tokens | Including eight-token reserve; a 262,112-token synthetic prompt recovered three labels |
 
 These are single-machine measurements that depend on the engine, quantization, speculative
 decoding and selected adapters. They are not a standalone checkpoint guarantee.
+
+**420.9 tok/s** is the peak median of three 256-token single-stream runs on one RTX 5090 (32 GB); the warm run was **388.13 tok/s** over ten 256-token responses (18 December 2026). The serving record for that measurement (`docs/serving.md`) is the quantized `native5/all.gguf` build with MTP drafting (`--spec 2`), the base MTP head, and the PLE table in host RAM. The engine has no continuous batching: it generates one request at a time in a serial queue. The BF16 safetensors checkpoint (3 shards), the R11 LoRA adapter and the DFlash2 draft head are public on [`RDWLabz/Nitro-35B-A3B-R11`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11). The quantized `native5` GGUF and NVFP4 builds are not public yet, so the 420.9 tok/s figure cannot be reproduced from the files that are public today. The BF16 checkpoint is not the artifact that was timed.
 
 ## Verified behaviour
 
@@ -89,7 +102,9 @@ decoding and selected adapters. They are not a standalone checkpoint guarantee.
   concurrent clients are queued.
 - Compatibility outside the tested requests is unverified.
 - Vision sampling covers up to 16 MP4 frames and omits audio; temporal accuracy was not scored.
-- Engine binaries, model weights, adapter files and installation instructions are not distributed
+- This repository hosts the compiled engine binaries `bin/rdw-cuda-sm120`, `bin/rdw-cuda-sm89`
+  and `bin/rdw-sampled`. The sm_120 and sm_89 names are the CUDA architectures those two builds target.
+- Engine source code, model weights, adapter files and installation instructions are not distributed
   in this repository.
 
 ## Licence and attribution
