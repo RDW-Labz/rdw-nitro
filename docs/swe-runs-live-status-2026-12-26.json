@@ -7,15 +7,7 @@
     "promotion of LoRA banks only on pre-committed paired A/B gates on held-out gold; incumbent python09 stays live because pyself1 did not clear the gate."
   ],
   "run1_best_nothink_v2_official_full_500": {
-    "status": "COMPLETE OFFICIAL /500",
-    "resolved": 277,
-    "denominator": 500,
-    "pct": 55.4,
-    "unresolved_nonempty": 93,
-    "empty_patches": 130,
-    "missing_reports": 0,
-    "nonempty_patch_pass_rate": "277/370 = 74.86%",
-    "protocol": "enable_thinking=false, step_limit=100, max_tokens=2048, temperature=0.7, top_p=0.9, context_window=32768 (as-run 100-step config), official swebench Docker grading (timeout_s=900 on VM100, 0 H1 timeouts observed)"
+    "status": "interim_no_thinking_result_removed_by_owner_pending_updated_official_run2_score"
   },
   "run2_best_think_v1_thinking": {
     "status": "IN PROGRESS PREDICTIONS; ROLLING OFFICIAL GRADING ON ARCHON",
@@ -74,14 +66,6 @@
         "done_utc": "2026-12-26T20:22:58Z"
       }
     ],
-    "paired_vs_run1_on_identical_105_h1_items": {
-      "overlap_n": 105,
-      "run2_thinking_resolved": 91,
-      "run2_pct": 86.67,
-      "run1_nonthink_resolved": 60,
-      "run1_pct": 57.14,
-      "caveat": "early-completed non-random overlap subset (Run 2 graded IDs overlapping Run 1 H1); NOT a /500 score"
-    },
     "protocol": "enable_thinking=true, reasoning_budget_tokens=2048, temperature=0.6, max_tokens=6144, context_window=65536, step_limit=100, explicit specialist=python09, official swebench Docker grading on archon with timeout_s=1800",
     "endpoint_split_disclosure": "164 early clean trajectories on 5090 canonical (10.10.10.220); middle segment on Dev5 4090 replica (10.10.10.138, byte-identical python09 bank sha256 e1068d3e415994199cc0c6d5b4a7fb9a63914a89bd3e3bffd150c8595fcc250f) during 5090 training window; remaining trajectories after 20:59 rebalance back on 5090 canonical (where currently running)."
   },

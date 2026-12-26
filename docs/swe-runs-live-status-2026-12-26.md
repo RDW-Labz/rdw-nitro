@@ -1,8 +1,7 @@
 # Nitro SWE-bench Verified Live Status & `pyself1` Upgrade A/B — 2026-12-26T21:07:26Z
 
-## Official full /500 reference (complete)
-- **Run 1 `best_nothink_v2` (thinking off, `step_limit=100`): `277/500` = `55.4%`** (`93` non-empty unresolved, `130` empty from step cap, `0` missing; non-empty patches pass `277/370` = `74.86%`).
-
+## Run 1 interim non-thinking result
+- Interim non-thinking SWE-bench score was removed by owner pending the updated official thinking-on result (archived internally).
 ## Run 2 thinking (`best_think_v1`) — IN PROGRESS (partial numbers are NOT `/500`)
 - **Predictions completed: `176/500`** (`175` non-empty = **`99.4%` non-empty**; breakdown H1 `109`, H2 `67`).
 - **Official Docker pre-graded so far on `archon` (partial early subset, `162` disjoint IDs):**
