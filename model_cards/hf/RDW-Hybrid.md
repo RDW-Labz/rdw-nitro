@@ -62,18 +62,60 @@ hf download RDWLabz/RDW-Hybrid --local-dir RDW-Hybrid
 
 The binaries are `bin/rdw-cuda-sm120`, `bin/rdw-cuda-sm89` and `bin/rdw-sampled`. This repository does not include engine source or install instructions.
 
+The model weights are public on [`RDWLabz/Nitro-35B-A3B-R11`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11):
+
+- [GGUF builds](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/tree/main/gguf): [`gguf/all.gguf`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/gguf/all.gguf), [`gguf/special.gguf`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/gguf/special.gguf), [`gguf/Nitro-Strata-R11.gguf`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/gguf/Nitro-Strata-R11.gguf) and [`gguf/SHA256SUMS`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/gguf/SHA256SUMS).
+- [NVFP4 build](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/tree/main/nvfp4): three shards with configuration, tokenizer files, checksums and RTX 5090 serving scripts for SGLang and vLLM.
+
+```bash
+# The timed GGUF build and the GGUF checksum file
+hf download RDWLabz/Nitro-35B-A3B-R11 gguf/all.gguf gguf/SHA256SUMS --local-dir Nitro-35B-A3B-R11
+
+# The NVFP4 build
+hf download RDWLabz/Nitro-35B-A3B-R11 --include "nvfp4/*" --local-dir Nitro-35B-A3B-R11
+```
+
+In `gguf/SHA256SUMS`, the checksum for `gguf/all.gguf` is listed under the original name `native5/all.gguf`; compare that checksum against the downloaded `gguf/all.gguf`. For NVFP4 serving and the local folder mapping required by its launch scripts, see [Quantized builds](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11#quantized-builds) on the model card.
+
 ## Measured performance
 
 | Metric | Result | Conditions |
 |---|---|---|
-| Decode, single stream | **420.9 tok/s** | One RTX 5090 (32 GB), quantized `native5/all.gguf`, MTP `--spec 2`, serial queue, 256 completion tokens, median of three trials |
+| Decode, single stream | **420.9 tok/s** | One RTX 5090 (32 GB), quantized `native5/all.gguf` (public as [`gguf/all.gguf`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/gguf/all.gguf)), MTP `--spec 2`, serial queue, 256 completion tokens, median of three trials |
 | Decode, warm run | 388.13 tok/s | Ten 256-token responses after warmup, 18 December 2026 |
 | Context | 262,144 tokens | Including eight-token reserve; a 262,112-token synthetic prompt recovered three labels |
 
 These are single-machine measurements that depend on the engine, quantization, speculative
 decoding and selected adapters. They are not a standalone checkpoint guarantee.
 
-**420.9 tok/s** is the peak median of three 256-token single-stream runs on one RTX 5090 (32 GB); the warm run was **388.13 tok/s** over ten 256-token responses (18 December 2026). The serving record for that measurement (`docs/serving.md`) is the quantized `native5/all.gguf` build with MTP drafting (`--spec 2`), the base MTP head, and the PLE table in host RAM. The engine has no continuous batching: it generates one request at a time in a serial queue. The BF16 safetensors checkpoint (3 shards), the R11 LoRA adapter and the DFlash2 draft head are public on [`RDWLabz/Nitro-35B-A3B-R11`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11). The quantized `native5` GGUF and NVFP4 builds are not public yet, so the 420.9 tok/s figure cannot be reproduced from the files that are public today. The BF16 checkpoint is not the artifact that was timed.
+**420.9 tok/s** is the peak median of three 256-token single-stream runs on one RTX 5090 (32 GB); the warm run was **388.13 tok/s** over ten 256-token responses (18 December 2026). The serving record for that measurement (`docs/serving.md`) is the quantized `native5/all.gguf` build with MTP drafting (`--spec 2`), the base MTP head, and the PLE table in host RAM. The engine has no continuous batching: it generates one request at a time in a serial queue. The BF16 safetensors checkpoint (3 shards), the R11 LoRA adapter and the DFlash2 draft head are public on [`RDWLabz/Nitro-35B-A3B-R11`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11). The quantized [GGUF builds](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/tree/main/gguf) and [NVFP4 build](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/tree/main/nvfp4) are public on the same model repository. The timed `native5/all.gguf` build is public as [`gguf/all.gguf`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/gguf/all.gguf), which matches the SHA-256 recorded for `native5/all.gguf` in [`gguf/SHA256SUMS`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/gguf/SHA256SUMS). Reproducing the 420.9 tok/s figure also requires the RDW Strata engine and the base-model companion files. The BF16 checkpoint is not the artifact that was timed. The 420.9 tok/s figure was measured on the GGUF build, not on the NVFP4 build.
+
+### Model benchmark results
+
+These are RDW Labz internal runs from 24–25 December 2026 on the RDW Hybrid / rdwqwen4 production
+serve, using RDW-Nitro-35B-A3B R11 (RTX 5090; MMLU-Pro thinking-on split across the 5090 and the
+4090 replica; MMMU on the 4090 replica). They are not official leaderboard submissions.
+
+| Benchmark | Full set | Score | Lane | Setting |
+|---|---:|---:|---|---|
+| MATH-500 | 500 | **97.60%** (math_verify) | `all` specialist bank | reasoning high |
+| GSM8K | 1,319 | **96.97%** (strict match) | `r11` base (no specialist) | reasoning high |
+| HumanEval | 164 | **93.90%** pass@1 (instruct, code executed) | `python09` specialist | thinking off |
+| IFEval | 541 | **80.22%** prompt-strict / **86.21%** inst-strict | `r11` base (no specialist) | thinking off |
+| GPQA Diamond | 198 | **71.21%** greedy, single sample (141/198) | `r11` base (no specialist) | reasoning xhigh, temp 0 |
+| GPQA Diamond | 198 | 81.31% majority@8 (161/198); avg@8 71.65% | `r11` base (no specialist) | reasoning xhigh, temp 0.7, top_p 0.95 |
+| MMLU-Pro | 12,032 | **81.20%** (custom-extract, 9,770/12,032) | `r11` base (no specialist) | reasoning high (thinking on) |
+| MBPP | 500 | **80.20%** pass@1 (instruct, code executed) | `python09` specialist | thinking off |
+| LiveCodeBench v5 | 880 | **57.50%** pass@1 (506/880) | auto-routed `python09` mix (`r11` base also 57.50%) | thinking off, temp 0 |
+| AIME 2024 | 30 | **70.00%** | `r11` base (no specialist) | reasoning high |
+| MMLU-Pro | 12,032 | 66.16% (custom-extract) | `r11` base (no specialist) | thinking off |
+| AIME 2025 | 30 | **63.33%** | `r11` base (no specialist) | reasoning high |
+| MMMU validation | 900 | **62.44%** | `detail09` + `lens09` vision specialist | thinking off |
+
+See the [model card](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11#public-benchmark-results-full-sets) and the
+[GitHub benchmark record](https://github.com/RDW-Labz/rdw-nitro#public-benchmark-results-full-sets)
+for methods and base-control comparisons. No completed result is published yet for SWE-bench
+Verified, Terminal-Bench, HLE or the Artificial Analysis Intelligence Index.
 
 ## Verified behaviour
 
