@@ -23,17 +23,16 @@ tags:
 ![Nitro Specialists R11 banner](https://huggingface.co/RDWLabz/Nitro-Specialists-R11/resolve/main/assets/banner.gif)
 
 [![licence](https://img.shields.io/badge/licence-RDW%20Commercial%201.0-3fb950?style=flat-square)](https://huggingface.co/RDWLabz/Nitro-Specialists-R11/blob/main/LICENSE)
-[![lanes](https://img.shields.io/badge/lanes-switch%20%C2%B7%20route%20%C2%B7%20portable-58a6ff?style=flat-square)](#contents)
-[![switch](https://img.shields.io/badge/skill%20switch-100-3fb950?style=flat-square)](#routing-and-results--18-december-2026)
-[![bench2](https://img.shields.io/badge/bench2-4%2F4-3fb950?style=flat-square)](#lane-results-from-the-24-december-2026-bench2-screen)
+[![adapters](https://img.shields.io/badge/PEFT%20adapters-19%20public-3fb950?style=flat-square)](#adapters-and-native-banks)
+[![cuwarm1](https://img.shields.io/badge/cuwarm1-67.73%20F1%20%2B4.08-3fb950?style=flat-square)](#promoted-upgrade-cuwarm1)
+[![banks](https://img.shields.io/badge/native__banks-16%20banks-58a6ff?style=flat-square)](#adapters-and-native-banks)
 [![upstream](https://img.shields.io/badge/upstream-Apache--2.0-6e7781?style=flat-square)](https://huggingface.co/RDWLabz/Nitro-Specialists-R11/blob/main/LICENSE-APACHE-2.0)
 
 The specialist layer for **RDW-Nitro-35B-A3B (R11)**, RDW Labz's fine-tune of
 [`Egzakta/Kvark-Sparkle-2.0-35B-A3B`](https://huggingface.co/Egzakta/Kvark-Sparkle-2.0-35B-A3B)
 (Apache-2.0). This repository hosts **19 public specialist LoRA adapters** under `adapters/` (12 final adapters, 7 early
 variants, including the promoted `cuwarm1` warm-start contract adapter) and, for direct RDW-Hybrid serving, the
-prebuilt **native engine bank pack** under `native_banks/` (`base` R11 projections plus 14 public lane bank files —
-15 bank files + `SHA256SUMS`/`MANIFEST.json`/`layout.json`, public banks only). Private training examples and
+prebuilt **native engine bank pack** under `native_banks/` (`base` R11 projections + 15 public lane bank files — 16 bank files + `SHA256SUMS`/`MANIFEST.json`/`layout.json`). Private training examples and
 organization-specific adapters are not hosted here.
 
 ## Recommended: run all 3 Nitro repos together (RDW-Hybrid full stack)
@@ -109,49 +108,28 @@ model card at [`RDWLabz/Nitro-35B-A3B-R11`](https://huggingface.co/RDWLabz/Nitro
 Stock llama.cpp-family runtimes are a compatibility fallback for GGUF files only and do not load
 these specialist banks or the tested vision path.
 
-## Repository contents
+---
 
-`adapters/` holds the adapter weights (`adapter_model.safetensors` + `adapter_config.json` + README
-per lane). All **19 public PEFT adapter directories** present in this repository:
-`cuwarm1` (promoted contract specialist), `python09` (code), `switch`, `route`, `portable`,
-`cuad` (previous contract generation, retained for comparison), `reason09`, `chrono09`, `detail09`,
-`fusion09`, `ground09`, `lens09`, and the seven `*early` variants (`chrono09early`, `detail09early`,
-`fusion09early`, `ground09early`, `lens09early`, `python09early`, `reason09early`). Custom organization-specific
-LoRAs are a separate RDW Labz service and are not part of this public release.
+## Adapters and native banks
 
-`native_banks/` holds ready-to-load RDW-Hybrid engine bank files — the exact format loaded by `rdw-cuda` —
-so users running the 3-repo native stack do not need to convert PEFT adapters themselves. Included banks:
-`all`, `python09`, `cuwarm1`, `portable`, `switch`, `route`, `reason09`, `chrono09`, `detail09`,
-`detail09early`, `fusion09`, `fusion09early`, `ground09`, `ground09early`, and the required `base` file
-(R11 BF16 base projections; `r11` lane serves `base` unmodified). Every bank has a pinned SHA-256 in
-`native_banks/SHA256SUMS` and `native_banks/MANIFEST.json`. To convert any PEFT adapter yourself, run
-`python3 server/build_bank.py <adapter_dir> <out_bank>` from `RDW-Hybrid` (verified byte-for-byte against
-production native banks).
+`adapters/` holds **19 public PEFT LoRA adapter directories**, each with `adapter_model.safetensors`, `adapter_config.json` and a README:
 
-## Contents
-
-The release inventory distinguishes trained adapter families, early checkpoints, combinations and
-executable routes. Counts depend on which of these is being measured.
-
-| Group | Checkpoints | Role |
+| Group | Adapter directories | Role |
 |---|---|---|
-| Core routing & contracts | `portable`, `switch`, `route`, `cuad`, `cuwarm1` | Tool selection, skill switching, routing, and contract extraction (`cuwarm1` promoted) |
-| Additional text | `python09`, `reason09` | Code and reasoning |
-| Visual reasoning on the text side | `chrono09`, `detail09`, `fusion09`, `ground09` | Time, detail, comparison and grounding |
-| Visual encoder | `lens09` | Vision projection changes |
+| Contracts | `cuwarm1`, `cuad` | `cuwarm1` is the promoted contract specialist (+4.079 F1 over `cuad` on 723 items); `cuad` retained for comparison |
+| Routing & tools | `portable`, `switch`, `route` | Tool selection, skill switching and request routing helper lanes |
+| Code & reasoning | `python09`, `reason09` (+ `python09early`, `reason09early`) | Code generation/SWE and reasoning |
+| Vision-language text lanes | `chrono09`, `detail09`, `fusion09`, `ground09` (+ `*early` variants) | Chronology, visual detail, comparison and grounding text lanes |
+| Vision encoder projection | `lens09` (+ `lens09early`) | Vision encoder lens projection updates |
 
-Seven adapter names (`chrono09`, `detail09`, `fusion09`, `ground09`, `lens09`, `python09`,
-`reason09`) each have early and final variants (14 variants), alongside `cuad`, `cuwarm1`,
-`portable`, `switch` and `route` — 19 adapter directories in total. These checkpoints do not
-represent 19 independent capabilities.
+Seven base names (`chrono09`, `detail09`, `fusion09`, `ground09`, `lens09`, `python09`, `reason09`) have both an early and a final variant (14 directories), plus `cuad`, `cuwarm1`, `portable`, `switch`, `route` — **19 directories total**. These are checkpoints of specialist families, not 19 independent capabilities. All adapters target `Egzakta/Kvark-Sparkle-2.0-35B-A3B` (rank/config metadata in each `adapter_config.json`).
 
-The R11 control uses unadapted serving projections; prebuilt native bank files for public lanes
-are in `native_banks/`. Custom organization-specific LoRAs are provided as a separate service.
+`native_banks/` contains prebuilt engine bank files ready to load in `rdw-cuda` without converting PEFT adapters:
+- **16 bank files:** `base` (unadapted R11 BF16 serving projections, served as lane `r11`) plus 15 public lane banks: `all`, `cuad`, `cuwarm1`, `python09`, `reason09`, `portable`, `switch`, `route`, `chrono09`, `detail09`, `detail09early`, `fusion09`, `fusion09early`, `ground09`, `ground09early`.
+- **Metadata:** `layout.json`, `MANIFEST.json`, `SHA256SUMS` (pinned SHA-256 for every bank).
+- To convert any PEFT adapter yourself: `python3 server/build_bank.py <adapter_dir> <out_bank>` from `RDW-Hybrid` (byte-verified against production banks).
 
-A request may name an explicit specialist or use a named task lane. Adapter compatibility
-requires the matching base model, projection ordering and scaling metadata.
-
-### Promoted 2026-12-26 upgrade: `cuwarm1` (and public `native_banks/`)
+### Promoted upgrade: cuwarm1
 
 ![Nitro specialist upgrade benchmarks](https://huggingface.co/RDWLabz/Nitro-Specialists-R11/resolve/main/assets/upgrade-benchmarks-2026-12-26.png)
 
@@ -166,54 +144,11 @@ All figures below are internal RDW Labz measurements recomputed from saved raw r
 | **Native engine exclusive throughput (RTX 5090)** | stock `UD-Q4_K_M` on llama.cpp `b13712` (with external `--ple` shard on CPU): **216.22 tok/s** wall median | RDW-Hybrid native: **380.03 tok/s** non-stream wall median, **401.76 tok/s** stream decode after TTFT | Stack-vs-stack on one 5090 (~1.8× wall); MTP `--spec 2` historical peak **420.9 tok/s**. External 820 tok/s single-stream claim **not** matched |
 | **GPQA Diamond: base vs forced `all` (maj@8 control)** | `r11` base greedy **71.21%** / maj@8 **81.31%** | forced `all` greedy **75.25%** (149/198) / maj@8 **80.30%** | Greedy improves **+4.04 pp**, majority vote slightly lower (−1.01 pp) — base `r11` maj@8 remains the headline majority-vote row above |
 
-SWE-bench Verified: official evaluation is currently running; verified results will be published upon completion.
-Thinking-on Run 2 (`best_think_v1`, 2048-token thinking budget/turn, max_tokens 6144, temp 0.6, ctx 65k) is running / grading separately and will be added to a separate row once its full-500 Docker grade completes.
+SWE-bench Verified (full 500 items, official Docker harness): **evaluation in progress** — verified results will be published once the complete run finishes; no partial interim score is reported.
 
-## Routing and results · 18 December 2026
+---
 
-We completed 620 forced evaluations across 14 variants and replayed 450 automatic requests. The
-production selector uses the five-adapter merged bank for high-effort math and R11 for
-multiple-choice science. It selected the intended bank for 30/30 and 40/40 prompts respectively.
-The in-process selection step took 1.38 microseconds median and 19.47 microseconds at p95 on the
-replay, excluding model work and adapter application.
-
-On 20 sampled-video cases, `fusion09` with `lens09` scored 10/20 and `lens09` alone scored 8/20.
-General video now uses `fusion09`; explicit chronological prompts retain `chrono09`. The live 450-case run scored 5/10 on sampled video and
-5/10 on still images. All results are internal calibration data and the cases overlap internal
-workloads.
-
-### Lane results from the 24 December 2026 bench2 screen
-
-On the internal 28-task `bench2` screen, the specialist lane check passed **4/4**: contract items
-on `cuad`, skill selection on `portable`, route selection on the `all` bank. Code tasks ran on
-`python09` and passed 5/6. This confirms lane selection on a small screen, not specialist quality
-against a leaderboard; every hosted peer also passed the same four specialist items.
-
-## Benchmarks and evaluation
-
-Model-level results, the full `bench2` comparison and caveats are on the R11 model card:
-[`RDWLabz/Nitro-35B-A3B-R11`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11). Headline numbers
-for the routed system (internal, self-reported):
-
-| Metric | Result |
-|---|---|
-| live Hybrid replay, 450 cases | 87.76 weighted by example; 75.81 lane average |
-| Specialist-routed system ("Deepcheck"), eval150 | 74.08% vs 67.21% for R11 greedy |
-| `switch` | 100 (140 cases) |
-| `portable` | 97.62 (84 cases) |
-| `route` | 98.67 (75 cases) |
-| `cuad` contract token F1 | 64.45 (48 cases) |
-| executable coding (`python09`) | 90 (20 cases) |
-
-Note: the 64.45 CUAD figure below is the 48-case 18 December screen; the full 723-item held-out paired evaluation of `cuad` vs `cuwarm1` is **63.653 vs 67.733 F1** in the upgrade table above.
-
-The 74.08% routed eval150 result is internal. An internal review of that harness found the gain came
-largely from AIME math (10/30 to 20/30), scored with 5 thinking samples on reused items. It is not a
-broad win over DeepSeek-V4.1-Flash-1214: on the 90-case peer scorecard that model scores 93.89 against
-Nitro R11 Hybrid at 91.11, and on a 300-item knowledge test it recorded 66 fully correct responses
-versus 49 for Nitro.
-
-## Quickstart
+## Quickstart (PEFT reference)
 
 ```bash
 pip install -U huggingface_hub transformers peft
@@ -238,19 +173,20 @@ switch = PeftModel.from_pretrained(
 )
 ```
 
-The specialist lanes and routing numbers on this card were measured with the RDW Strata engine,
-not with this PEFT snippet.
+These reference PEFT snippets load adapter weights only; lane numbers above were measured on the RDW-Hybrid native engine.
+
+---
 
 ## Limitations
 
-- All routing and specialist results are internal calibration data; automatic routing quality is
-  not established by the named-lane replay.
-- Internal directory/custom-domain LoRAs are not part of the public router or `native_banks/` pack.
-- Vision specialists are lightly evaluated: sampled video and still images each scored 5/10 in the
-  450-case live run.
-- Specialist effects depend on the RDW Strata engine and the matching base/projection metadata.
-- `adapters/` hosts 19 public LoRA adapters (~1.03 GB total); `native_banks/`
-  hosts the prebuilt native engine bank files (~3.7 GB total). Private training examples are not included.
+- All measurements are internal RDW Labz runs on the RDW-Hybrid engine, not leaderboard submissions; specialist gains depend on task match.
+- Base `r11` outperforms specialists on several benchmarks (AIME, GSM8K, GPQA majority@8); use the auto-router or explicit `r11` when preferred.
+- Specialists require matching base model, projection ordering and scaling metadata (`layout.json`).
+- Stock llama.cpp, Ollama and LM Studio do not load native `banks` per request; use the 3-repo RDW-Hybrid stack for multi-lane routing.
+- Custom organization-specific LoRAs are not part of this public repository or `native_banks/`.
+- Official SWE-bench Verified full-500 results are pending the in-progress evaluation.
+
+---
 
 ## Licence and attribution
 

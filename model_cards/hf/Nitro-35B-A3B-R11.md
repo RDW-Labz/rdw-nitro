@@ -129,6 +129,8 @@ These snippets load the reference weights. They are not the serving path behind 
 Loading `qwen4_moe` needs a transformers build that supports this architecture, plus the custom
 tokenizer and processor files in this repository.
 
+---
+
 ## Public benchmark results (full sets)
 
 Run 2026-12-24/25 on the RDW Hybrid / rdwqwen4 production serve (5090; MMLU-Pro thinking-on split
@@ -160,10 +162,7 @@ score, **71.21%** (141/198), and also reports majority@8 **81.31%** (161/198) an
 | AIME 2025 | 30 | **63.33%** | `r11` base (no specialist) | reasoning high |
 | MMMU validation | 900 | **62.44%** | `detail09` + `lens09` vision specialist | thinking off |
 
-SWE-bench Verified: official evaluation is currently running; verified results will be published upon completion.
-Thinking-on Run 2 (`best_think_v1`, 2048-token thinking budget/turn, max_tokens 6144, temp 0.6, ctx 65k) is running / grading separately and will be added to a separate row once its full-500 Docker grade completes.
-
-<!-- swe-bench-official-run1: 21a3d02d92f02f05 -->
+SWE-bench Verified (full 500 items, official Docker harness): **evaluation in progress** — verified results will be published once the complete run finishes; no partial interim score is reported.
 
 ### Specialist vs base control
 
@@ -224,37 +223,9 @@ All figures below are internal RDW Labz measurements recomputed from saved raw r
 | **Native engine exclusive throughput (RTX 5090)** | stock `UD-Q4_K_M` on llama.cpp `b13712` (with external `--ple` shard on CPU): **216.22 tok/s** wall median | RDW-Hybrid native: **380.03 tok/s** non-stream wall median, **401.76 tok/s** stream decode after TTFT | Stack-vs-stack on one 5090 (~1.8× wall); MTP `--spec 2` historical peak **420.9 tok/s**. External 820 tok/s single-stream claim **not** matched |
 | **GPQA Diamond: base vs forced `all` (maj@8 control)** | `r11` base greedy **71.21%** / maj@8 **81.31%** | forced `all` greedy **75.25%** (149/198) / maj@8 **80.30%** | Greedy improves **+4.04 pp**, majority vote slightly lower (−1.01 pp) — base `r11` maj@8 remains the headline majority-vote row above |
 
-SWE-bench Verified: official evaluation is currently running; verified results will be published upon completion.
-Thinking-on Run 2 (`best_think_v1`, 2048-token thinking budget/turn, max_tokens 6144, temp 0.6, ctx 65k) is running / grading separately and will be added to a separate row once its full-500 Docker grade completes.
+---
 
-## Benchmark coverage
-
-Completed full public suites: GPQA Diamond, AIME 2024, AIME 2025, MATH-500, GSM8K, HumanEval, MBPP,
-IFEval, MMLU-Pro (12,032), MMMU validation (900), LiveCodeBench release_v5 (880), and SWE-bench Verified (500). On the suites that overlap with the stock
-Qwen4-35B-A3B card, Nitro is at or above the stock model on MATH-500, GSM8K, HumanEval, IFEval and
-AIME 2025, and below it on AIME 2024 and GPQA majority-vote comparison; MMLU-Pro was run both
-thinking off (66.16%) and thinking on (81.20%). Not yet run: Terminal-Bench, HLE and the
-Artificial Analysis Intelligence Index — the agentic and composite suites frontier model cards lead
-with. Those gaps are the next runs, not hidden numbers.
-
-## Results at a glance
-
-![bench2 screen](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/resolve/main/assets/bench2-results.gif)
-
-| What | Result | Measurement |
-|---|---|---|
-| Live Hybrid replay | **87.76 / 100** weighted by example (75.81 lane average) | 450-case internal replay, 18 Dec 2026 |
-| Peer scorecard | **91.11 / 100** equal-domain composite, 81/90 correct | 90-case three-domain peer comparison, 18 Dec 2026 |
-| eval150 | **67.21%** weighted, **99/150** unweighted | Internal 150-item harness, 22 Dec 2026; stock Qwen4-35B-A3B scores 67.50%, 99/150 |
-| Specialist-routed system | **74.08%** vs 67.21% for R11 greedy | Same eval150 harness |
-| bench2 screen | **27/28** semantic category-routed; 25/28 default | Internal 28-task screening suite, 24 Dec 2026 |
-| Decode speed | **420.9 tok/s** single-stream (388.13 tok/s warm) | One RTX 5090 (32 GB), quantized `native5/all.gguf` (public as [`gguf/all.gguf`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/gguf/all.gguf)), serial queue, 262,144-token context |
-| Context | 262,144 tokens | RDW Hybrid / RDWQwen4 serving stack |
-
-Every figure on this card is an RDW Labz internal measurement. None is a public-leaderboard
-result. Method, settings and caveats are in [Evaluation](#evaluation-internal).
-
-## Recommended runtime: RDW Strata native Rust engine
+## Recommended runtime: RDW-Hybrid native engine
 
 Serve Nitro with the **RDW Strata native Rust engine** (`rdwqwen4`, the RDW Hybrid stack), with
 the **vision encoder enabled** and the **task-specialist banks loaded**. This is the recommended
@@ -279,6 +250,12 @@ and reports it in the `x-nitro-adapter` response header. Engine record:
 Stock llama.cpp-family runtimes are a compatibility fallback for GGUF files only. They do not
 provide the MTP/DFlash2 speculation, PLE-in-RAM, specialist lanes or tested vision path described
 here, and no number on this card was measured with them.
+
+### Serving
+
+The **420.9 tok/s** peak median decode figure (three 256-token single-stream runs, **388.13 tok/s** warm over ten runs) was measured on one RTX 5090 (32 GB) with the quantized `native5/all.gguf` build (public as [`gguf/all.gguf`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/gguf/all.gguf)), **MTP drafting (`--spec 2`)** and the PLE table in host RAM — not with DFlash2, not on BF16 shards, and not on NVFP4. With prefix-cache-v2 binaries and no artificial overlap (one 5090, stack-vs-stack), RDW-Hybrid measured **380.03 tok/s** non-stream wall median and **401.76 tok/s** stream decode vs **216.22 tok/s** for stock llama.cpp `UD-Q4_K_M` with external PLE on CPU. The engine serves one generation at a time (concurrent requests queue). Reproduction details: [`docs/serving.md`](https://github.com/RDW-Labz/rdw-nitro/blob/main/docs/serving.md).
+
+---
 
 ## Model details
 
@@ -315,178 +292,35 @@ as teacher.
 Experts, routers, vision encoder, MTP head and PLE table are carried from the base model
 unchanged.
 
+---
+
 ## Task specialists
 
-The specialists are LoRA adapters loaded by the Strata engine as banks and served as selectable
-lanes. See the catalog and routing record at
-[`RDWLabz/Nitro-Specialists-R11`](https://huggingface.co/RDWLabz/Nitro-Specialists-R11).
+Public LoRA adapters and prebuilt native banks live in [`RDWLabz/Nitro-Specialists-R11`](https://huggingface.co/RDWLabz/Nitro-Specialists-R11). The public router selects a lane per request (code/SWE pinned to `python09` per trajectory for prefix-cache reuse, contracts to `cuwarm1`, GPQA/high-effort math/tools to `all`, AIME/general chat to `r11` base) and reports the actual bank in `X-Nitro-Adapter`.
 
-| Lane | Role | Internal result |
+| Public lane | Role | Verified measurement |
 |---|---|---|
-| `switch` | Skill switching | 100 (140 cases) |
-| `portable` | Tool selection from a catalog | 97.62 (84 cases) |
-| `route` | Request routing | 98.67 (75 cases) |
-| `cuad` | Contract clause extraction | 64.45 token F1 (48 cases) |
-| `python09` | Python code lane | 90 (20 executable coding cases) |
-| `math` / science lanes | High-effort math and multiple-choice science | 86.67 / 85 (15 / 20 cases) |
+| `python09` | Python code & SWE agent turns | HumanEval **93.90%**, MBPP **80.20%**, LiveCodeBench v5 **57.50%** |
+| `cuwarm1` (promoted 26 Dec 2026) | Contract clause extraction | **67.733% F1 / 52.006% EM** on 723 CUAD items (+4.079 F1 over `cuad`) |
+| `all` | High-effort math, GPQA greedy, tools | MATH-500 **97.60%**, forced-`all` GPQA Diamond greedy **75.25%** |
+| `lens09` + `detail09` | Vision reasoning / detail | MMMU validation **62.44%** (900 items) |
+| `portable`, `switch`, `route` | Tool/skill/routing helper lanes | Included in `native_banks/` and `adapters/` |
 
-The specialist-routed system ("Deepcheck") scores **74.08%** on the eval150 harness against
-67.21% for R11 greedy. That figure depends on the specialist banks and routing in the recommended
-runtime; it is not the score of the R11 checkpoint alone.
+Specialist lanes are not uniformly better on every benchmark — `r11` base wins AIME and GSM8K and ties GPQA majority@8 — so both base and specialist columns are disclosed in [Specialist vs base control](#specialist-vs-base-control).
 
-The 74.08% routed figure is an internal eval150 result for a system that uses the specialist adapters and a router. It is not the base R11 checkpoint, and it is not a broad win over the teacher model. An internal review of this harness found the gain came largely from AIME math (10/30 to 20/30), scored with 5 thinking samples on reused items. On the 90-case peer scorecard, DeepSeek-V4.1-Flash-1214 scores 93.89 against Nitro R11 Hybrid at 91.11. On a separate 300-item knowledge test, DeepSeek recorded 66 fully correct responses versus 49 for Nitro.
-
-## Evaluation (internal)
-
-All figures in this section are RDW Labz internal evaluations, including peer rows. They are
-not public-leaderboard results.
-
-### Live Hybrid evaluation · 18 December 2026
-
-Optimized 450-case replay of the routed RDW Hybrid configuration: **87.76 weighted by example**
-and **75.81 averaged across ten lanes**. Earlier Hybrid runs scored 84.21 and 65.81. Math and
-science output budgets were raised and general video routing changed between runs; the difference
-combines policy and inference settings. These cases were used during tuning.
-
-| Lane | Cases | Score / 100 |
-|---|---:|---:|
-| Tool selection | 84 | 97.62 |
-| Skill switching | 140 | 100 |
-| Routing | 75 | 98.67 |
-| Contract token F1 | 48 | 64.45 |
-| Executable coding | 20 | 90 |
-| Science | 20 | 85 |
-| Math | 15 | 86.67 |
-| Image | 10 | 50 |
-| Sampled video | 10 | 50 |
-
-### Peer scorecard · 18 December 2026
-
-Equal-weight composite over 90 cases: 30 math, 40 science, 20 synthetic inventory tasks
-(inventory requires strict JSON). This is a local evaluation with overlapping calibration
-examples and differing inference controls.
-
-| Model | Correct / 90 | Composite / 100 |
-|---|---:|---:|
-| GPT-6.2-Sol | 85 | 95.56 |
-| GPT-6.2-Astra | 84 | 94.72 |
-| DeepSeek V4.1 Flash 1214 | 84 | 93.89 |
-| **Nitro R11 Hybrid** | **81** | **91.11** |
-| GPT-5.6-Luna | 79 | 88.61 |
-| Qwen3.8 27B | 74 | 84.17 |
-| Qwen4 35B-A3B | 71 | 75.83 |
-| Qwen3-Coder 30B-A3B IQ4_XS | 48 | 51.39 |
-| Qwen3.5 9B Heretic Q4_K_M | 36 | 42.22 |
-| Gemma 4 31B IT | 28 | 25.83 |
-
-Direct requests used output caps of 8,192 for math, 4,096 for science and 128 for inventory.
-One Luna timeout counted as a miss. Gemma hit 40 caps. Extracting JSON from surrounding text
-would lift Qwen4 to 87.50 and Gemma to 59.17; Nitro returned 20/20 valid objects without
-extraction. On a separate 300-item knowledge test, DeepSeek recorded 66 fully correct responses
-versus 49 for Nitro. These results are specific to the test settings.
-
-### eval150 · 22 December 2026
-
-Internal eval150 harness: 150 items, one verifier, composite weights SWE .30, GPQA .25, AIME .20,
-vision image .15, vision video .10, temperature 0. Retest on the live R11 serve on one RTX 5090;
-deterministic (byte-identical to the 19 December run).
-
-| Metric | Nitro R11 | Stock Qwen4-35B-A3B, same harness |
-|---|---:|---:|
-| **Composite (weighted)** | **67.21%** | 67.50% |
-| Unweighted | 99/150 (66.00%) | 99/150 |
-| SWE | 85.0 | Nitro trails by 5.00 |
-| GPQA | 87.5 | Nitro leads by 2.50 |
-| AIME | 56.7 | Nitro leads by 6.67 |
-| Vision image | 40.0 | Nitro trails by 5.00 |
-| Vision video | 25.0 | Tied |
-
-This is a tie with the stock base family at this size, not a win. The fine-tune moves points
-between categories and leaves the unweighted total unchanged. The case for Nitro is speed and the
-specialists.
-
-### bench2 screen · 24 December 2026
-
-bench2 is an internal 28-task screening suite: math 7, code 6 (executed against tests in an
-isolated subprocess), extraction 4, grounded QA 4, long context 3, specialist 4. It is a quick
-regression screen, not a leaderboard; scores are single runs and one item is worth 3.6 points.
-"Semantic" means correct; "strict" means correct and in exactly the requested format.
-
-| Nitro configuration | Semantic | Strict | Median latency | Semantic misses |
-|---|---:|---:|---:|---|
-| Default (specialist lanes, thinking off) | 25/28 | 17/28 | 0.23 s | m2, m5 (math), c4 (timezone code) |
-| Reasoning high, math/grounded/long-context items only (14 items) | 14/14 | 10/14 | 0.33 s | none |
-| Category-routed (composite of the two rows above) | **27/28 (96.4%)** | 21/28 | about 0.3 s | c4 (timezone code) |
-
-Default-run breakdown: math 5/7, code 5/6, extraction 4/4, grounded 4/4, long context 3/3,
-specialist 4/4. Code ran on `python09`; specialist items went to `cuad`, `portable` and `all`.
-
-Hosted peers on the same suite and grader:
-
-| Peer | Semantic | Strict | Median latency (includes ~4 s agent startup) |
-|---|---:|---:|---:|
-| inkling-2-mini | 28/28 | 28/28 | 5.75 s |
-| qwen4-35b-a3b (hosted) | 27/28 | 26/28 | 6.33 s |
-| glm-5.3-flash | 25/28 | 25/28 | 6.08 s |
-| claude-haiku-5-5 | 28/28 | 26/28 | 9.77 s |
-| claude-sonnet-5-6 | 28/28 | 28/28 | 9.27 s |
-| gpt-6.1-sol | 28/28 | 28/28 | 12.58 s |
-| deepseek-v4.1-flash-1214 | 28/28 | 27/28 | 10.00 s |
-
-How to read these tables:
-
-- Five of the seven peers answered all 28 items correctly. Nitro did not. This screen does not
-  show parity with those models, and no such claim is made.
-- The category-routed row is a composite, not a single run: reasoning-high outputs for the 14
-  math, grounded and long-context items, default-lane outputs for the 14 code, extraction and
-  specialist items. The sets are disjoint and graded by the same grader. It models a client that
-  turns reasoning on for those three categories and leaves it off elsewhere.
-- Reasoning is not applied to code. In a separate all-items reasoning run, three code answers
-  were cut off at the token limit, so code stays on the default `python09` lane.
-- Latency is not like-for-like: Nitro was called directly over HTTP on its own serving endpoint
-  at temperature 0; peers were called through the one-shot `hermes` agent against hosted
-  endpoints, which adds about 4 s of agent startup plus network time.
-- Strict scores on Nitro mostly reflect formatting. With thinking off, Nitro often wraps a
-  requested bare value in Markdown or adds an explanation.
-- The four specialist items are a lane check, not a quality benchmark; every peer also passed
-  them.
-- The grader was revised twice after the first pass (four rule fixes). All saved outputs were
-  regraded with the final grader (`bench2.py`, sha256 prefix `b9a30d0c1cefdfd8`); no model output
-  was changed.
-
-Request settings used for Nitro:
-
-```json
-{"temperature": 0, "chat_template_kwargs": {"enable_thinking": false}}
-```
-
-```json
-{"temperature": 0, "reasoning_effort": "high", "chat_template_kwargs": {"enable_thinking": true}}
-```
-
-### Serving
-
-**420.9 tok/s** is the peak median of three 256-token single-stream runs on one RTX 5090 (32 GB); the warm run was **388.13 tok/s** over ten 256-token responses (18 December 2026). The serving record for that measurement (`docs/serving.md`) is the quantized `native5/all.gguf` build with MTP drafting (`--spec 2`), the base MTP head, and the PLE table in host RAM. The engine has no continuous batching: it generates one request at a time in a serial queue. The BF16 safetensors checkpoint (3 shards), the R11 LoRA adapter, the DFlash2 draft head, the quantized GGUF builds and the NVFP4 build are public on [`RDWLabz/Nitro-35B-A3B-R11`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11). The timed `native5/all.gguf` build is public as [`gguf/all.gguf`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/gguf/all.gguf), which matches the SHA-256 recorded for `native5/all.gguf` in [`gguf/SHA256SUMS`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/gguf/SHA256SUMS). Reproducing the 420.9 tok/s figure also requires the RDW Strata engine and the base-model companion files described in the [serving notes](https://github.com/RDW-Labz/rdw-nitro/blob/main/docs/serving.md). The BF16 checkpoint is not the artifact that was timed.
-
-The recommended-runtime table above describes DFlash2 speculative decoding. The serving notes for
-the 420.9 tok/s run name MTP drafting, so that figure is not reported here as a DFlash2 measurement.
+---
 
 ## Limitations
 
-- The live replay and peer scorecard cases overlap internal workloads and were used during
-  tuning; the eval150 retest is a tie with the stock base, not a win.
-- Vision is the weakest area: 40.0 on image and 25.0 on video in eval150; 50 on both in the
-  450-case replay.
-- With thinking off, R11 missed two of seven math items on the bench2 screen and often departs
-  from strict output formats. Turn reasoning on for math-style requests and validate output
-  format where it matters.
-- Custom organization-specific LoRAs are a separate RDW Labz service and are not part of the public router or `native_banks/` pack.
-- The speed figures and native specialist banks depend on the RDW-Hybrid engine; GGUF in llama.cpp
-  is a compatibility fallback and runs at stock llama.cpp speed (see upgrade table above).
-- The 420.9 tok/s figure was measured on the quantized `native5/all.gguf` build, which is public in
-  this repository as [`gguf/all.gguf`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/gguf/all.gguf). The BF16 shards here are the reference checkpoint, not the timed artifact.
-- All evaluations are internal and have not been independently reproduced. Independently verify
-  factual claims and generated code; keep tools read-only during review.
+- **Internal measurements, not official leaderboard submissions:** all benchmark figures were measured by RDW Labz on the RDW-Hybrid engine. Independently verify model outputs.
+- **SWE-bench Verified:** official full-500 Docker evaluation is still in progress; no verified score is claimed yet.
+- **Vision is a lighter lane:** still/video subtasks score lower than text reasoning; the standalone text-only `server/` bootstrap does not include the production vision pack.
+- **Format discipline with thinking off:** bare-answer formatting can wrap values in Markdown/explanations; turn reasoning on for hard math and validate structured output.
+- **Engine-bound features:** prefix-cache-v2, bank switching, DFlash2/MTP speculation and Lens vision require the RDW-Hybrid stack; stock llama.cpp runs GGUF files only with `--ple` on CPU.
+- **Not yet run on frontier card suites:** Terminal-Bench, HLE and the Artificial Analysis Intelligence Index have no published result.
+- Custom organization-specific adapters are not part of the public release.
+
+---
 
 ## Quantized builds
 
@@ -536,6 +370,8 @@ bash Nitro-35B-A3B-R11/nvfp4/serve_rtx5090_sglang.sh
 
 The 420.9 tok/s figure was measured on the GGUF build, not on the NVFP4 build.
 
+---
+
 ## Repository contents
 
 | Path | Contents |
@@ -547,13 +383,17 @@ The 420.9 tok/s figure was measured on the GGUF build, not on the NVFP4 build.
 | `nvfp4/` | Public NVFP4 build (3 shards), configuration and tokenizer files, `SHA256SUMS`, and RTX 5090 serving scripts for SGLang and vLLM |
 | `assets/` | Banner and benchmark charts |
 
+---
+
 ## Related repositories
 
 | Repository | Contents |
 |---|---|
 | [`RDWLabz/RDW-Hybrid`](https://huggingface.co/RDWLabz/RDW-Hybrid) | Prefix-cache-v2 engine binaries (`bin/rdw-cuda-sm120`, `bin/rdw-cuda-sm89`, `bin/rdw-sampled`), standalone OpenAI server + public router (`server/`), and `setup_stack.py` / `run_stack.py` / `smoke_test.py` |
-| [`RDWLabz/Nitro-Specialists-R11`](https://huggingface.co/RDWLabz/Nitro-Specialists-R11) | 19 PEFT LoRA adapters plus promoted `adapters/cuwarm1` (20 adapters total) and the prebuilt native engine bank pack `native_banks/` |
+| [`RDWLabz/Nitro-Specialists-R11`](https://huggingface.co/RDWLabz/Nitro-Specialists-R11) | 19 public PEFT LoRA adapters (including `cuwarm1`) and the prebuilt native engine bank pack `native_banks/` |
 | [RDW-Labz/rdw-nitro](https://github.com/RDW-Labz/rdw-nitro) | Public GitHub record: licence, NOTICE, serving notes, model cards |
+
+---
 
 ## Licence and attribution
 

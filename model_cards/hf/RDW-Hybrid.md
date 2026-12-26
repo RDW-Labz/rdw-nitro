@@ -108,6 +108,8 @@ card at [`RDWLabz/Nitro-35B-A3B-R11`](https://huggingface.co/RDWLabz/Nitro-35B-A
 specialist catalog at
 [`RDWLabz/Nitro-Specialists-R11`](https://huggingface.co/RDWLabz/Nitro-Specialists-R11).
 
+---
+
 ## Download
 
 ```bash
@@ -133,18 +135,18 @@ hf download RDWLabz/Nitro-35B-A3B-R11 --include "nvfp4/*" --local-dir Nitro-35B-
 
 `gguf/SHA256SUMS` lists clean `gguf/`-relative filenames (fixed 26 Dec 2026 — run `cd Nitro-35B-A3B-R11/gguf && sha256sum -c SHA256SUMS`). `gguf/special.gguf` is the `python09` code-specialist-patched GGUF. Note the hosted GGUFs omit the 11.52 GB PLE tensor, so llama.cpp b13712 needs an external `--ple` shard and `-ot per_layer_token_embd=CPU`. For NVFP4 serving and the local folder mapping required by its launch scripts, see [Quantized builds](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11#quantized-builds) on the model card.
 
+---
+
 ## Measured performance
 
 | Metric | Result | Conditions |
 |---|---|---|
-| Decode, single stream | **420.9 tok/s** | One RTX 5090 (32 GB), quantized `native5/all.gguf` (public as [`gguf/all.gguf`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/gguf/all.gguf)), MTP `--spec 2`, serial queue, 256 completion tokens, median of three trials |
+| Decode, peak single stream | **420.9 tok/s** | One RTX 5090 (32 GB), quantized `gguf/all.gguf` (`native5`), **MTP `--spec 2`**, serial queue, 256 tokens, median of 3 runs |
 | Decode, warm run | 388.13 tok/s | Ten 256-token responses after warmup, 18 December 2026 |
-| Context | 262,144 tokens | Including eight-token reserve; a 262,112-token synthetic prompt recovered three labels |
+| Exclusive stack-vs-stack decode | **380.03 tok/s** non-stream wall median; **401.76 tok/s** stream | Prefix-cache-v2 native engine vs **216.22 tok/s** stock llama.cpp `UD-Q4_K_M` on the same 5090 |
+| Context | 262,144 positions | Includes 8-token reserve; 262,112-token synthetic prompt recovered three labels |
 
-These are single-machine measurements that depend on the engine, quantization, speculative
-decoding and selected adapters. They are not a standalone checkpoint guarantee.
-
-**420.9 tok/s** is the peak median of three 256-token single-stream runs on one RTX 5090 (32 GB); the warm run was **388.13 tok/s** over ten 256-token responses (18 December 2026). The serving record for that measurement (`docs/serving.md`) is the quantized `native5/all.gguf` build with MTP drafting (`--spec 2`), the base MTP head, and the PLE table in host RAM. The engine has no continuous batching: it generates one request at a time in a serial queue. The BF16 safetensors checkpoint (3 shards), the R11 LoRA adapter and the DFlash2 draft head are public on [`RDWLabz/Nitro-35B-A3B-R11`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11). The quantized [GGUF builds](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/tree/main/gguf) and [NVFP4 build](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/tree/main/nvfp4) are public on the same model repository. The timed `native5/all.gguf` build is public as [`gguf/all.gguf`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/gguf/all.gguf), which matches the SHA-256 recorded for `native5/all.gguf` in [`gguf/SHA256SUMS`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/gguf/SHA256SUMS). Reproducing the 420.9 tok/s figure also requires the RDW Strata engine and the base-model companion files. The BF16 checkpoint is not the artifact that was timed. The 420.9 tok/s figure was measured on the GGUF build, not on the NVFP4 build.
+**420.9 tok/s** used MTP drafting (`--spec 2`) on quantized `gguf/all.gguf`, not DFlash2, BF16 or NVFP4. The engine has no continuous batching — it generates one request at a time and queues concurrent clients. Full reproduction notes are in [`docs/serving.md`](https://github.com/RDW-Labz/rdw-nitro/blob/main/docs/serving.md).
 
 ### Verified engine & stack upgrade benchmarks (2026-12-26)
 
@@ -161,10 +163,9 @@ All figures below are internal RDW Labz measurements recomputed from saved raw r
 | **Native engine exclusive throughput (RTX 5090)** | stock `UD-Q4_K_M` on llama.cpp `b13712` (with external `--ple` shard on CPU): **216.22 tok/s** wall median | RDW-Hybrid native: **380.03 tok/s** non-stream wall median, **401.76 tok/s** stream decode after TTFT | Stack-vs-stack on one 5090 (~1.8× wall); MTP `--spec 2` historical peak **420.9 tok/s**. External 820 tok/s single-stream claim **not** matched |
 | **GPQA Diamond: base vs forced `all` (maj@8 control)** | `r11` base greedy **71.21%** / maj@8 **81.31%** | forced `all` greedy **75.25%** (149/198) / maj@8 **80.30%** | Greedy improves **+4.04 pp**, majority vote slightly lower (−1.01 pp) — base `r11` maj@8 remains the headline majority-vote row above |
 
-SWE-bench Verified: official evaluation is currently running; verified results will be published upon completion.
-Thinking-on Run 2 (`best_think_v1`, 2048-token thinking budget/turn, max_tokens 6144, temp 0.6, ctx 65k) is running / grading separately and will be added to a separate row once its full-500 Docker grade completes.
+SWE-bench Verified (full 500 items, official Docker harness): **evaluation in progress** — verified results will be published once the complete run finishes; no partial interim score is reported.
 
-### Model benchmark results
+### Model benchmark results (full public sets)
 
 These are RDW Labz internal runs from 24–25 December 2026 on the RDW Hybrid / rdwqwen4 production
 serve, using RDW-Nitro-35B-A3B R11 (RTX 5090; MMLU-Pro thinking-on split across the 5090 and the
@@ -192,33 +193,17 @@ See the [model card](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11#public-ben
 for methods and base-control comparisons. SWE-bench Verified full-500 official results are in the table above. Terminal-Bench, HLE and the Artificial
 Analysis Intelligence Index have no completed result published yet.
 
-### SWE-bench Verified protocol & lane disclosure
-
-SWE-bench Verified: official evaluation is currently running; verified results will be published upon completion.
-Thinking-on Run 2 (`best_think_v1`, 2048-token thinking budget/turn, max_tokens 6144, temp 0.6, ctx 65k) is running / grading separately and will be added to a separate row once its full-500 Docker grade completes.
-
-<!-- swe-bench-official-run1: 21a3d02d92f02f05 -->
+---
 
 ## Verified behaviour
 
-- **Positions.** The API exposes 262,144 positions and one 262,112-token synthetic prompt recovered
-  three labels.
-- **Concurrency.** Concurrent clients are queued. Each of 4, 8 and 16 simultaneous responses
-  matched its serial reference. The GPU processes one generation at a time; continuous batching
-  remains open.
-- **Endpoints.** Checked endpoints include chat completions, streaming, model discovery, Responses,
-  Messages and token counting. Tests covered authentication failures, multi-turn chat and
-  reproducible seeds. Compatibility outside the tested requests is unverified.
-- **Vision.** MP4 input uses up to 16 sampled frames and omits audio. Two two-colour clips tested
-  temporal order. In the production verification, the MP4 smoke check verified a non-empty answer
-  and `fusion09` selection; it did not score temporal accuracy.
-- **Production verification · 18 December 2026.** Nitro runs the RDW Hybrid worker on the RTX 5090
-  with the former Strata model server stopped. The HTTP compatibility layer, tokenizer and Python
-  environment remain dependencies. Authentication, model discovery, three concurrent requests,
-  distinct adapter choices, a direct MP4 request and the 262,144-position configuration passed on
-  the candidate and live endpoints.
-- **Supervision.** The supervisor manages the Rust and compatibility processes together.
-  Readiness returns HTTP 503 while the worker is offline.
+- **Long context:** 262,144 positions exposed; a 262,112-token synthetic prompt recovered three labels.
+- **Queueing:** concurrent clients queue on one serial worker; outputs of 4, 8 and 16 concurrent requests matched serial references.
+- **HTTP endpoints:** chat completions, streaming, model discovery, Responses, Messages and token counting checked, including auth failures, multi-turn and seed reproducibility.
+- **Vision in the full production pack:** MP4 input uses up to 16 sampled frames (audio omitted); the standalone text-server bootstrap serves text lanes out of the box.
+- **Stack integrity:** `bin/rdw-cuda-sm120` and `server/` scripts are SHA-256 pinned in `bin/SHA256SUMS` and `server/SHA256SUMS`; public `server/` files in GitHub `stack/server/` match the hosted copies byte-for-byte.
+
+---
 
 ## Limitations
 
@@ -234,6 +219,8 @@ Thinking-on Run 2 (`best_think_v1`, 2048-token thinking budget/turn, max_tokens 
   pack (`vision.py` / `visual` lens assets), which is not part of the standalone text-server bootstrap.
 - Model weights are not hosted here: `Nitro-35B-A3B-R11` provides tokenizer/weights and
   `Nitro-Specialists-R11` provides `native_banks/` — hence the 3-repo recommendation at the top.
+
+---
 
 ## Licence and attribution
 
