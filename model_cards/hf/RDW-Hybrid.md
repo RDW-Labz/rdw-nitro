@@ -180,6 +180,7 @@ serve, using RDW-Nitro-35B-A3B R11 (RTX 5090; MMLU-Pro thinking-on split across 
 | MMLU-Pro | 12,032 | **81.20%** (custom-extract, 9,770/12,032) | `r11` base (no specialist) | reasoning high (thinking on) |
 | MBPP | 500 | **80.20%** pass@1 (instruct, code executed) | `python09` specialist | thinking off |
 | LiveCodeBench v5 | 880 | **57.50%** pass@1 (506/880) | auto-routed `python09` mix (`r11` base also 57.50%) | thinking off, temp 0 |
+| SWE-bench Verified | 500 | **55.40%** (277/500 resolved) | `python09` (pinned SWE lane) | thinking off, `step_limit=100` (non-default speed cap; default is 250), temp 0.7, top_p 0.9, max_tokens 2048, ctx 32k, official `swebench` Docker harness |
 | AIME 2024 | 30 | **70.00%** | `r11` base (no specialist) | reasoning high |
 | MMLU-Pro | 12,032 | 66.16% (custom-extract) | `r11` base (no specialist) | thinking off |
 | AIME 2025 | 30 | **63.33%** | `r11` base (no specialist) | reasoning high |
@@ -187,8 +188,15 @@ serve, using RDW-Nitro-35B-A3B R11 (RTX 5090; MMLU-Pro thinking-on split across 
 
 See the [model card](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11#public-benchmark-results-full-sets) and the
 [GitHub benchmark record](https://github.com/RDW-Labz/rdw-nitro#public-benchmark-results-full-sets)
-for methods and base-control comparisons. No completed result is published yet for SWE-bench
-Verified, Terminal-Bench, HLE or the Artificial Analysis Intelligence Index.
+for methods and base-control comparisons. SWE-bench Verified full-500 official results are in the table above. Terminal-Bench, HLE and the Artificial
+Analysis Intelligence Index have no completed result published yet.
+
+### SWE-bench Verified protocol & lane disclosure
+
+SWE-bench Verified (all 500 official `SWE-bench/SWE-bench_Verified` test IDs, dataset order SHA-256 `0821947fc741ed1c…`) scored **55.40% (277/500 resolved)** on the official `swebench` 5.0.2 Docker `run_evaluation` harness (H1 300 graded on VM100, H2 200 graded on Dev5; full outcome breakdown: **277** resolved, **93** unresolved non-empty test-failed, **130** empty patches, **0** missing reports; **74.86%** pass rate on the `370` non-empty patches that reached test execution). Protocol caveat: this `best_nothink_v2` pass used `step_limit=100` (non-default speed protocol; mini-swe `swebench.yaml` default is `step_limit=250`) — empty patches are dominated by `LimitsExceeded` cutoffs, and empty-patch instances count unresolved in the `/500` denominator. Prediction protocol (`best_nothink_v2`): `enable_thinking=false`, `temperature=0.7`, `top_p=0.9`, `max_tokens=2048`, `context_window=32768`, `step_limit=100`, SWE lane pinned to `python09`. Endpoint & grading provenance: H1 (300 IDs) ran against the 5090 auto-router (`python09`); H2 (200 IDs) predictions are 190 clean trajectories from the Dev5 4090 replica with `specialist="python09"` forced via request body (verified 190/190 patch-identical to the Dev5 slice `preds.json`, byte-identical `python09` bank SHA-256 `e1068d3e…`) plus 10 remaining instances run fresh on VM100 against the 5090 canonical endpoint — all 500 instances graded in official Docker harness on VM100 (H1 300 + H2 snap 190 + H2 rem 10 over disjoint ID sets; `H2_200_OFFICIAL_SUMMARY.json` merged by disjoint `instance_id`). Scoring here is from disjoint per-instance `report.json` outcome sets merged by `instance_id`, not partial or `Submitted`-only samples.
+Thinking-on Run 2 (`best_think_v1`, 2048-token thinking budget/turn, max_tokens 6144, temp 0.6, ctx 65k) is running / grading separately and will be added to a separate row once its full-500 Docker grade completes.
+
+<!-- swe-bench-official-run1: 21a3d02d92f02f05 -->
 
 ## Verified behaviour
 
