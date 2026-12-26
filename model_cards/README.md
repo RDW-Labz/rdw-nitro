@@ -2,8 +2,9 @@
 
 The live public Hugging Face repositories are `RDWLabz/Nitro-35B-A3B-R11`,
 `RDWLabz/Nitro-Specialists-R11` and `RDWLabz/RDW-Hybrid`. Their cards are in `model_cards/hf/`.
-The four cards listed below are an earlier staging layout. The repositories they name are not
-publicly readable, and the quantized GGUF and NVFP4 builds are not public yet.
+The quantized [GGUF builds](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/tree/main/gguf) and [NVFP4 build](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/tree/main/nvfp4) are public on [`RDWLabz/Nitro-35B-A3B-R11`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11).
+The four cards listed below are an earlier staging layout. The separate staging repositories they
+name are not the live public uploads.
 **No weights are uploaded by this GitHub repository.**
 
 | Target repo | Card file | Local artifact |
@@ -21,7 +22,7 @@ Evaluation figures are internal RDW Labz measurements: the 2026-12-22 `eval150` 
 (67.21% weighted, 99/150), the specialist evaluations, 420.9 tok/s peak median (388.13 tok/s warm)
 on one RTX 5090 with quantized `native5/all.gguf` in a serial queue, and the 2026-12-24 internal
 28-task `bench2` screen. They are not public-leaderboard results. The quantized GGUF and NVFP4
-builds are not public yet.
+builds are public on [`RDWLabz/Nitro-35B-A3B-R11`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11) under [GGUF builds](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/tree/main/gguf) and [NVFP4 build](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/tree/main/nvfp4).
 
 `tools/create_hf_repos.py` creates repos private and uploads only a card; it is kept as a record
 of the initial repository setup.
