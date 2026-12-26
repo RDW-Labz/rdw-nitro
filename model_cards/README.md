@@ -14,9 +14,10 @@ name are not the live public uploads.
 | `RDWLabz/rdw-nitro-35b-a3b-NVFP4` | `rdw-nitro-35b-a3b-NVFP4.md` | `RDW-Nitro-35B-A3B-5090-NVFP4` (64,240,501,733 B) |
 | `RDWLabz/rdw-nitro-35b-a3b-adapters` | `rdw-nitro-35b-a3b-adapters.md` | `hf_adapter_r11` + `specialists/*_final/*.adapter` |
 
-Every card recommends the RDW Strata native Rust engine (`rdwqwen4`) with the vision encoder and
-the task-specialist banks loaded (see each card's "Recommended runtime" section), and carries the
-Apache-2.0 licence and attribution chain.
+Every card leads with the recommendation to **run all three live repos together** on the RDW-Hybrid native
+engine (see the top "Recommended: run all 3 Nitro repos together" section), carries the **RDW Commercial License
+1.0** for RDW modifications with upstream Apache-2.0 attribution and notices (`LICENSE`, `LICENSE-APACHE-2.0`, `NOTICE`),
+and carries the same verified public and upgrade benchmark tables.
 
 Evaluation figures are internal RDW Labz measurements: the 2026-12-22 `eval150` retest
 (67.21% weighted, 99/150), the specialist evaluations, 420.9 tok/s peak median (388.13 tok/s warm)

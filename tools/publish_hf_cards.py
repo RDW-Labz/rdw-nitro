@@ -1,30 +1,55 @@
 #!/usr/bin/env python3
-"""Push the RDW-Nitro Hugging Face model cards (README, LICENSE, NOTICE) to the live repos.
+"""Atomically publish the RDW-Nitro Hugging Face model cards to the live HF repos.
 
-Cards live in model_cards/hf/ and are uploaded as README.md. LICENSE and NOTICE are read from
-the repository root. Auth: local `hf auth login` token cache, else the z13 secret manager entry
-`hf_token` (api at http://127.0.0.1:8091, AGENT_TOKEN from the secret-manager wrapper .env).
+Each repo receives ONE `create_commit` upload containing README.md, LICENSE,
+LICENSE-APACHE-2.0, NOTICE and all listed visual assets (no multi-file commit spam,
+and clean commit messages that name RDW Labz without mislabeling the license).
+
+Cards live in model_cards/hf/ and are uploaded as README.md. Auth: `HF_TOKEN` env var,
+local `~/.cache/huggingface/token` cache, or z13 secret manager `hf_token`.
 
 Usage:
-    python3 tools/publish_hf_cards.py                 # upload cards + licence files
-    python3 tools/publish_hf_cards.py --public        # also make each repo public
+    python3 tools/publish_hf_cards.py                 # upload cards + licence files + assets
+    python3 tools/publish_hf_cards.py --public        # also ensure each repo is public
     python3 tools/publish_hf_cards.py --dry-run
     python3 tools/publish_hf_cards.py --only Nitro-35B-A3B-R11
+    python3 tools/publish_hf_cards.py --message "Add official SWE-bench Verified 500 result"
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
-import sys
 import urllib.request
 from pathlib import Path
 
-# repo name -> (card file, [(source asset, path in repo), ...])
+UPGRADE_PNG = ("upgrade-benchmarks-2026-12-26.png", "assets/upgrade-benchmarks-2026-12-26.png")
 REPOS = {
-    "Nitro-35B-A3B-R11": ("model_cards/hf/Nitro-35B-A3B-R11.md", [("banner-nitro.gif", "assets/banner.gif"), ("bench2-results.gif", "assets/bench2-results.gif"), ("bench2-results.png", "assets/bench2-results.png"), ("public-benchmarks.gif", "assets/public-benchmarks.gif"), ("public-benchmarks.png", "assets/public-benchmarks.png")]),
-    "Nitro-Specialists-R11": ("model_cards/hf/Nitro-Specialists-R11.md", [("banner-specialists.gif", "assets/banner.gif")]),
-    "RDW-Hybrid": ("model_cards/hf/RDW-Hybrid.md", [("banner-hybrid.gif", "assets/banner.gif")]),
+    "Nitro-35B-A3B-R11": (
+        "model_cards/hf/Nitro-35B-A3B-R11.md",
+        [
+            ("banner-nitro.gif", "assets/banner.gif"),
+            ("bench2-results.gif", "assets/bench2-results.gif"),
+            ("bench2-results.png", "assets/bench2-results.png"),
+            ("public-benchmarks.gif", "assets/public-benchmarks.gif"),
+            ("public-benchmarks.png", "assets/public-benchmarks.png"),
+            UPGRADE_PNG,
+        ],
+    ),
+    "Nitro-Specialists-R11": (
+        "model_cards/hf/Nitro-Specialists-R11.md",
+        [
+            ("banner-specialists.gif", "assets/banner.gif"),
+            UPGRADE_PNG,
+        ],
+    ),
+    "RDW-Hybrid": (
+        "model_cards/hf/RDW-Hybrid.md",
+        [
+            ("banner-hybrid.gif", "assets/banner.gif"),
+            UPGRADE_PNG,
+        ],
+    ),
 }
 ORG = "RDWLabz"
 
@@ -59,15 +84,16 @@ def _token() -> str | None:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--org", default=ORG)
-    ap.add_argument("--public", action="store_true", help="make each repo public after upload")
+    ap.add_argument("--public", action="store_true", help="ensure each repo is public")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--only", default=None, help="comma-separated repo names")
+    ap.add_argument("--message", default="Update model card: 3-repo RDW-Hybrid stack and verified benchmarks (RDW Labz)")
     args = ap.parse_args()
     only = set(args.only.split(",")) if args.only else None
 
-    from huggingface_hub import HfApi
+    from huggingface_hub import CommitOperationAdd, HfApi
 
     token = _token()
     api = HfApi(token=token)
@@ -75,7 +101,7 @@ def main() -> int:
     print(f"signed in as: {who.get('name')} (orgs: {[o.get('name') for o in who.get('orgs', [])]})")
 
     root = Path(__file__).resolve().parent.parent
-    for name, (card_rel, asset_names) in REPOS.items():
+    for name, (card_rel, assets) in REPOS.items():
         if only and name not in only:
             continue
         repo_id = f"{args.org}/{name}"
@@ -83,21 +109,28 @@ def main() -> int:
         if not card.is_file():
             print(f"MISSING card: {card}")
             return 1
-        files = [(card, "README.md"), (root / "LICENSE", "LICENSE"), (root / "LICENSE-APACHE-2.0", "LICENSE-APACHE-2.0"), (root / "NOTICE", "NOTICE")]
-        files += [(root / "docs/assets" / a, dst) for a, dst in asset_names]
-        print(f"{repo_id}: upload README.md, LICENSE, LICENSE-APACHE-2.0, NOTICE, assets ({len(asset_names)}) (public={args.public})")
-        if args.dry_run:
-            continue
-        for src, dst in files:
-            api.upload_file(path_or_fileobj=str(src), path_in_repo=dst, repo_id=repo_id,
-                            repo_type="model",
-                            commit_message="Update model card: RDW Strata runtime, vision + specialists, Apache-2.0 (RDW Labz)")
-        if args.public:
-            api.update_repo_settings(repo_id=repo_id, repo_type="model", private=False)
-        info = api.repo_info(repo_id, repo_type="model")
-        print(f"  OK private={info.private} licence={(info.card_data or {}).get('license')}")
+        pairs = [
+            (card, "README.md"),
+            (root / "LICENSE", "LICENSE"),
+            (root / "LICENSE-APACHE-2.0", "LICENSE-APACHE-2.0"),
+            (root / "NOTICE", "NOTICE"),
+        ] + [(root / "docs/assets" / src, dst) for src, dst in assets]
+        for src, _ in pairs:
+            if not src.is_file():
+                print(f"MISSING upload source: {src}")
+                return 1
+        print(f"{repo_id}: one atomic commit with README.md, LICENSE, LICENSE-APACHE-2.0, NOTICE + {len(assets)} assets")
+        if not args.dry_run:
+            ops = [CommitOperationAdd(path_in_repo=dst, path_or_fileobj=str(src)) for src, dst in pairs]
+            commit = api.create_commit(
+                repo_id=repo_id, repo_type="model", operations=ops, commit_message=args.message,
+            )
+            if args.public:
+                api.update_repo_settings(repo_id=repo_id, repo_type="model", private=False)
+            info = api.repo_info(repo_id, repo_type="model")
+            print(f"  OK {commit.commit_url} private={info.private} licence={(info.card_data or {}).get('license_name')}")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

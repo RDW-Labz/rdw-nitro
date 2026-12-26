@@ -1,0 +1,18 @@
+{
+  "live_production_routing_py": {
+    "trajectories": 60,
+    "turns": 4122,
+    "flipped_trajectories": 0,
+    "lane_turn_counts": {
+      "python09": 4122
+    }
+  },
+  "public_routing_py": {
+    "trajectories": 60,
+    "turns": 4122,
+    "flipped_trajectories": 0,
+    "lane_turn_counts": {
+      "python09": 4122
+    }
+  }
+}

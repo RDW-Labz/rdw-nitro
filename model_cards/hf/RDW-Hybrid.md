@@ -25,13 +25,69 @@ tags:
 [![context](https://img.shields.io/badge/context-262%2C144-8b949e?style=flat-square)](#stack)
 [![vision](https://img.shields.io/badge/vision-Lens%20updates-3fb950?style=flat-square)](#stack)
 
-Public engine integration record for the **RDW Strata native Rust engine** (`rdwqwen4`, RDW Hybrid
-stack), Rust revision `9b16cd6`, tested with RDW-Nitro-35B-A3B R11 on one RTX 5090. This repository contains the integration record and **engine binaries** under `bin/` (`rdw-cuda-sm120`, `rdw-cuda-sm89`, `rdw-sampled`). No model checkpoint is hosted here.
+Public runtime repository for the **RDW Strata native Rust engine** (`rdwqwen4`, RDW Hybrid
+stack), tested with RDW-Nitro-35B-A3B R11 on RTX 5090 (sm_120) and RTX 4090 (sm_89). This repository hosts the
+**prefix-cache-v2 engine binaries** under `bin/` (`rdw-cuda-sm120`, `rdw-cuda-sm89`, `rdw-sampled`, with
+`bin/SHA256SUMS`), the **standalone OpenAI-compatible HTTP server and public router** under `server/`, and
+ready-to-run `setup_stack.py`, `run_stack.py`, and `smoke_test.py` for the 3-repo stack. Model weights live in
+[`RDWLabz/Nitro-35B-A3B-R11`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11) and native specialist banks in
+[`RDWLabz/Nitro-Specialists-R11`](https://huggingface.co/RDWLabz/Nitro-Specialists-R11) — run all three together.
 
 **This is the recommended runtime for RDW-Nitro R11.** It serves the model natively with
 DFlash2 speculative decoding, PLE in host RAM, an INT8 KV cache, the vision encoder with Lens
 projection updates, and the task-specialist banks loaded as selectable lanes. The 420.9 tok/s
 measurement below used MTP drafting on quantized `native5/all.gguf`, not DFlash2.
+
+## Recommended: run all 3 Nitro repos together (RDW-Hybrid full stack)
+
+Run all three Nitro Hugging Face repos together on the **RDW-Hybrid native engine**. Each repo owns one layer of the stack:
+
+| Repo | Role in the 3-repo stack | What it provides |
+|---|---|---|
+| [`RDWLabz/Nitro-35B-A3B-R11`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11) | Model & tokenizer | Nitro tokenizer and config, BF16 R11 checkpoint, R11 LoRA (`adapter_r11/`), DFlash2 head, GGUF and NVFP4 builds |
+| [`RDWLabz/Nitro-Specialists-R11`](https://huggingface.co/RDWLabz/Nitro-Specialists-R11) | Specialist banks | PEFT LoRA adapters under `adapters/` (incl. promoted `cuwarm1`) plus prebuilt native engine banks under `native_banks/` (`base`, `all`, `python09`, `cuwarm1`, `portable`, etc.) |
+| [`RDWLabz/RDW-Hybrid`](https://huggingface.co/RDWLabz/RDW-Hybrid) | Engine & server | Prefix-cache-v2 binaries under `bin/` (`rdw-cuda-sm120` for RTX 5090, `rdw-cuda-sm89` for RTX 4090, `rdw-sampled`), standalone OpenAI server and public router under `server/`, plus `setup_stack.py`, `run_stack.py` and `smoke_test.py` |
+
+### One-command setup + launch
+
+Requirements: Linux x86_64, **RTX 5090 (sm_120)** or **RTX 4090 (sm_89)**, **≥ 48 GB system RAM** (PLE n-gram table lives in host RAM), and **CUDA 13 cuBLAS** (`libcublas.so.13` and `libcublasLt.so.13`).
+
+`setup_stack.py` downloads all three Nitro repos and links them into one `runtime/` directory. It also fetches the public upstream base IQ pack (`.q4iq` trunk, PLE table, DFlash2 pack) from `chenwainuo/Qwen4-35B-A3B-qwen4_fast` (~27.4 GB, SHA-256 verified) and uses Nitro's tokenizer from `Nitro-35B-A3B-R11` (~3.7 GB native bank pack from `Nitro-Specialists-R11` + binaries/scripts from `RDW-Hybrid`).
+
+```bash
+pip install -U "huggingface_hub>=0.30" jinja2 tokenizers numpy
+
+# Fetch setup_stack.py from the RDW-Hybrid repo, then download and assemble all 3 Nitro repos
+hf download RDWLabz/RDW-Hybrid setup_stack.py --local-dir ./nitro-setup
+python3 ./nitro-setup/setup_stack.py --dir ./nitro-full-stack
+
+# Start RDW-Hybrid + public specialist router on http://127.0.0.1:8000/v1
+python3 ./nitro-full-stack/RDW-Hybrid/run_stack.py --port 8000
+```
+
+Verify in another terminal (checks `/health`, auto-routing, explicit `cuwarm1` selection, public company exclusion, prefix-cache hits, and SSE streaming):
+
+```bash
+python3 ./nitro-full-stack/RDW-Hybrid/smoke_test.py --base-url http://127.0.0.1:8000
+
+curl http://127.0.0.1:8000/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"nitro","chat_template_kwargs":{"enable_thinking":false},"max_tokens":256,"messages":[{"role":"user","content":"Write a Python function that reverses a linked list."}]}'
+```
+
+To use a specific bank, pass `"specialist": "cuwarm1"` (or `"python09"`, `"all"`, `"r11"`, ...) in the request body or header `X-RDW-Specialist: cuwarm1`. The response header `X-Nitro-Adapter` and field `nitro_specialist` report the bank that actually served the request. The public router auto-routes code/SWE to `python09` (pinned per trajectory so the prefix cache stays warm), contracts to `cuwarm1`, GPQA/high-effort math/tools to `all`, and AIME/general chat to base `r11`. **Internal company/directory adapters are not in the public router or `native_banks/` pack.**
+
+**Prefer manual downloads of all three repos?** The three commands below download all three local trees side by side (note that `hf download` of `Nitro-35B-A3B-R11` defaults to the full 105 GB BF16 checkpoint; add `--include` patterns if you only want GGUF or tokenizer files):
+
+```bash
+hf download RDWLabz/Nitro-35B-A3B-R11 --local-dir Nitro-35B-A3B-R11
+hf download RDWLabz/Nitro-Specialists-R11 --local-dir Nitro-Specialists-R11
+hf download RDWLabz/RDW-Hybrid --local-dir RDW-Hybrid
+```
+
+**Verification status of the standalone stack (26 Dec 2026):** `rdw-cuda-sm120` in `bin/` is byte-identical (SHA-256 `b2b0245d…`) to the live prefix-cache-v2 binary running in production. The env-configurable `rdw-sampled` was built from that exact Rust source (an unpatched build reproduced production SHA-256 `b7018db1…` byte-for-byte before applying the path-override patch). Prompt rendering and tokenization with public `tokenizer.json` + the bundled `chat_template.jinja` matched production Strata token IDs on 24/24 test prompts with 0 mismatches, and the full HTTP server + `run_stack.py` + `smoke_test.py` passed end-to-end integration tests against a protocol-mock worker (GPU inference on a separate real-card smoke is scheduled after the active SWE-bench GPU reservation finishes).
+
+---
 
 ## Stack
 
@@ -60,7 +116,7 @@ hf download RDWLabz/RDW-Hybrid --local-dir RDW-Hybrid
 
 `huggingface-cli download RDWLabz/RDW-Hybrid --local-dir RDW-Hybrid` does the same on older `huggingface_hub` releases.
 
-The binaries are `bin/rdw-cuda-sm120`, `bin/rdw-cuda-sm89` and `bin/rdw-sampled`. This repository does not include engine source or install instructions.
+The binaries are `bin/rdw-cuda-sm120` (sm_120 / RTX 5090, prefix-cache v2 — SHA-256 `b2b0245d0de3827c60745c996c9c03de9cdc059fc7934d10c87f4add8ce9aca2`, byte-identical to the live production binary), `bin/rdw-cuda-sm89` (sm_89 / RTX 4090, compiled from the same v2 CUDA source) and `bin/rdw-sampled` (prefix-cache v2 with env-overridable paths: `NITRO_TOKENIZER_DIR`, `NITRO_MODELS_DIR`, `RDW_CUDA_BIN`, `NITRO_MAX_SEQ`, `NITRO_VRAM_RESERVE_MB`). Checksums are in `bin/SHA256SUMS` (`cd RDW-Hybrid/bin && sha256sum -c SHA256SUMS`). The OpenAI server (`server/serve_openai.py`), public router (`server/routing_public.py`, `server/release_routes_public.json`), bank builder (`server/build_bank.py`), `chat_template.jinja` and `layout.json` are in `server/` with their own `server/SHA256SUMS`.
 
 The model weights are public on [`RDWLabz/Nitro-35B-A3B-R11`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11):
 
@@ -75,7 +131,7 @@ hf download RDWLabz/Nitro-35B-A3B-R11 gguf/all.gguf gguf/SHA256SUMS --local-dir 
 hf download RDWLabz/Nitro-35B-A3B-R11 --include "nvfp4/*" --local-dir Nitro-35B-A3B-R11
 ```
 
-In `gguf/SHA256SUMS`, the checksum for `gguf/all.gguf` is listed under the original name `native5/all.gguf`; compare that checksum against the downloaded `gguf/all.gguf`. For NVFP4 serving and the local folder mapping required by its launch scripts, see [Quantized builds](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11#quantized-builds) on the model card.
+`gguf/SHA256SUMS` lists clean `gguf/`-relative filenames (fixed 26 Dec 2026 — run `cd Nitro-35B-A3B-R11/gguf && sha256sum -c SHA256SUMS`). `gguf/special.gguf` is the `python09` code-specialist-patched GGUF. Note the hosted GGUFs omit the 11.52 GB PLE tensor, so llama.cpp b13712 needs an external `--ple` shard and `-ot per_layer_token_embd=CPU`. For NVFP4 serving and the local folder mapping required by its launch scripts, see [Quantized builds](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11#quantized-builds) on the model card.
 
 ## Measured performance
 
@@ -89,6 +145,23 @@ These are single-machine measurements that depend on the engine, quantization, s
 decoding and selected adapters. They are not a standalone checkpoint guarantee.
 
 **420.9 tok/s** is the peak median of three 256-token single-stream runs on one RTX 5090 (32 GB); the warm run was **388.13 tok/s** over ten 256-token responses (18 December 2026). The serving record for that measurement (`docs/serving.md`) is the quantized `native5/all.gguf` build with MTP drafting (`--spec 2`), the base MTP head, and the PLE table in host RAM. The engine has no continuous batching: it generates one request at a time in a serial queue. The BF16 safetensors checkpoint (3 shards), the R11 LoRA adapter and the DFlash2 draft head are public on [`RDWLabz/Nitro-35B-A3B-R11`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11). The quantized [GGUF builds](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/tree/main/gguf) and [NVFP4 build](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/tree/main/nvfp4) are public on the same model repository. The timed `native5/all.gguf` build is public as [`gguf/all.gguf`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/gguf/all.gguf), which matches the SHA-256 recorded for `native5/all.gguf` in [`gguf/SHA256SUMS`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/gguf/SHA256SUMS). Reproducing the 420.9 tok/s figure also requires the RDW Strata engine and the base-model companion files. The BF16 checkpoint is not the artifact that was timed. The 420.9 tok/s figure was measured on the GGUF build, not on the NVFP4 build.
+
+### Verified engine & stack upgrade benchmarks (2026-12-26)
+
+![RDW-Hybrid upgrade benchmarks](https://huggingface.co/RDWLabz/RDW-Hybrid/resolve/main/assets/upgrade-benchmarks-2026-12-26.png)
+
+All figures below are internal RDW Labz measurements recomputed from saved raw runs, not leaderboard submissions. Raw JSON and SHA-256 checksums are in GitHub [`docs/benchmarks-2026-12-26/`](https://github.com/RDW-Labz/rdw-nitro/tree/main/docs/benchmarks-2026-12-26).
+
+| Upgrade area | Baseline (before) | Upgraded (now public) | Measured gain / gate |
+|---|---:|---:|---|
+| **Prefix cache v2 — warm TTFT** (`rdw-cuda` v2, now in `RDW-Hybrid/bin/`) | cache off, median warm TTFT 0.5212 s | cache on, median warm TTFT 0.2303 s | **3.69× median paired per-turn warm-TTFT speedup** (18 warm turns); **34/34 exact greedy token parity** |
+| **Public router — SWE lane stability** (replay of 60 real SWE trajectories, 4,122 turn contexts) | pre-upgrade `router14.py`: **37/60** trajectories flip lanes; **2,036/4,122 (49.4%)** turns spill to `r11` | public router: **0/60** lane flips; **4,122/4,122 (100%)** turns on `python09` | 0 mid-trajectory lane flips; bank-keyed prefix cache stays on one bank |
+| **Contract specialist `cuwarm1`** (warm-start LoRA r=32, alpha=64 from `cuad`) | `cuad`: **63.653% F1 / 46.058% EM** | `cuwarm1`: **67.733% F1 / 52.006% EM** | **+4.079 F1** (95% family-bootstrap CI **[+2.377, +5.836]**; 94W / 70L / 559T over 723 items, 55 families; 723/723 `X-Nitro-Adapter` headers verified per arm) |
+| **Code specialist `pywarm1` candidate (not promoted)** | `python09`: **85.0%** (34/40) | `pywarm1`: **85.0%** (34/40) | 0.0 pp delta (1W / 1L / 38T) — strict gate **kept `python09`**; rejected from-scratch variants also not shipped as promoted banks |
+| **Native engine exclusive throughput (RTX 5090)** | stock `UD-Q4_K_M` on llama.cpp `b13712` (with external `--ple` shard on CPU): **216.22 tok/s** wall median | RDW-Hybrid native: **380.03 tok/s** non-stream wall median, **401.76 tok/s** stream decode after TTFT | Stack-vs-stack on one 5090 (~1.8× wall); MTP `--spec 2` historical peak **420.9 tok/s**. External 820 tok/s single-stream claim **not** matched |
+| **GPQA Diamond: base vs forced `all` (maj@8 control)** | `r11` base greedy **71.21%** / maj@8 **81.31%** | forced `all` greedy **75.25%** (149/198) / maj@8 **80.30%** | Greedy improves **+4.04 pp**, majority vote slightly lower (−1.01 pp) — base `r11` maj@8 remains the headline majority-vote row above |
+
+**SWE-bench Verified (official Docker grading):** full 500-instance passes are running on the upgraded router (`python09` pinned for code/SWE). Predictions are no longer mixed across protocols: a no-thinking run (`best_nothink_v2`, temp 0.7, max_tokens 2048, ctx 32k, thinking off; one half on 5090 auto-router `python09` and one half on the Dev5 replica with `python09` forced from a byte-identical bank) is in official Docker `swebench` grading, and a thinking-on run (`best_think_v1`, 2048-token thinking budget per turn, max_tokens 6144, temp 0.6, ctx 65k) is generating on the 5090. **No SWE-bench score is published below until a full 500-instance Docker `run_evaluation` grade is complete and cross-checked** (no partial or mixed-protocol scores). The official Docker rows will be added to all three cards and GitHub automatically once verified.
 
 ### Model benchmark results
 
@@ -144,10 +217,14 @@ Verified, Terminal-Bench, HLE or the Artificial Analysis Intelligence Index.
   concurrent clients are queued.
 - Compatibility outside the tested requests is unverified.
 - Vision sampling covers up to 16 MP4 frames and omits audio; temporal accuracy was not scored.
-- This repository hosts the compiled engine binaries `bin/rdw-cuda-sm120`, `bin/rdw-cuda-sm89`
-  and `bin/rdw-sampled`. The sm_120 and sm_89 names are the CUDA architectures those two builds target.
-- Engine source code, model weights, adapter files and installation instructions are not distributed
-  in this repository.
+- This repository hosts the compiled engine binaries `bin/rdw-cuda-sm120` and `bin/rdw-cuda-sm89`
+  (the CUDA architectures targeted) and `bin/rdw-sampled`. CUDA 13 runtime libraries (`libcublas.so.13`,
+  `libcublasLt.so.13`) are required on the host.
+- The standalone `server/serve_openai.py` serves **text** lanes (`python09`, `cuwarm1`, `all`, `r11`, etc.)
+  out of the box via `setup_stack.py` + `run_stack.py`. Vision input requires the full production vision
+  pack (`vision.py` / `visual` lens assets), which is not part of the standalone text-server bootstrap.
+- Model weights are not hosted here: `Nitro-35B-A3B-R11` provides tokenizer/weights and
+  `Nitro-Specialists-R11` provides `native_banks/` — hence the 3-repo recommendation at the top.
 
 ## Licence and attribution
 
