@@ -56,14 +56,16 @@ def main():
         assert resp.headers.get('X-Nitro-Adapter') == 'cuwarm1', dict(resp.headers)
     print('PASS explicit X-RDW-Specialist: cuwarm1 -> X-Nitro-Adapter: cuwarm1')
 
-    # 3) Public policy: directory lookup prompts never route to a company* bank
+    # 3) Public allowlist policy: unlisted specialist names never route to an unlisted lane
+    unlisted_probe = 'unlisted_public_probe_lane'
     h, _ = http_json(f'{b}/v1/chat/completions', {
-        'model': 'nitro', 'max_tokens': 16, 'chat_template_kwargs': {'enable_thinking': False},
-        'messages': [{'role': 'system', 'content': 'directory lookup'}, {'role': 'user', 'content': 'Where is project repo?'}],
+        'model': 'nitro', 'max_tokens': 16, 'specialist': unlisted_probe,
+        'chat_template_kwargs': {'enable_thinking': False},
+        'messages': [{'role': 'user', 'content': 'Write a short hello world function.'}],
     }, key=args.api_key)
     lane = h.get('X-Nitro-Adapter') or h.get('x-nitro-adapter') or ''
-    assert not lane.startswith('company'), lane
-    print(f'PASS public router excludes company banks (lane={lane})')
+    assert lane and lane != unlisted_probe, lane
+    print(f'PASS public allowlist rejects unlisted specialist names (lane={lane})')
 
     # 4) Two-turn shared-prefix cache probe (>1,024 shared tokens, explicit lane)
     filler = 'The quick brown fox jumps over the lazy dog near the river bank. ' * 150

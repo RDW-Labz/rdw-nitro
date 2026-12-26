@@ -23,7 +23,7 @@ LoRA adapters for
 [RDW-Nitro-35B-A3B](https://huggingface.co/RDWLabz/rdw-nitro-35b-a3b) R11, RDW Labz's
 fine-tune of
 [`Egzakta/Kvark-Sparkle-2.0-35B-A3B`](https://huggingface.co/Egzakta/Kvark-Sparkle-2.0-35B-A3B)
-(Apache-2.0). The repository holds the R11 trunk LoRA and five task specialists.
+(Apache-2.0). The repository holds the R11 trunk LoRA and four task specialists.
 
 Every number on this card is an RDW Labz internal measurement. None is a public leaderboard
 result.
@@ -32,14 +32,14 @@ result.
 
 Use these specialists with the **RDW Strata native Rust engine** (`rdwqwen4`), which loads them
 as banks and serves them as lanes next to the R11 model, with the **vision encoder enabled**.
-The recommended set is `switch`, `route`, `portable`, `cuad` and `company`, plus the code lane
+The recommended set is `switch`, `route`, `portable`, `cuad`, plus the code lane
 `python09`. The engine serves the model natively with MTP speculation, keeps the PLE table in
 host RAM and runs a 262,144-token context; R11 measured **420.9 tok/s** peak median
 single-stream (388.13 tok/s warm) on one RTX 5090 (32 GB) with quantized `native5/all.gguf` in
 a serial queue. The live specialist adapters are the 19 files under `adapters/` on
 [`RDWLabz/Nitro-Specialists-R11`](https://huggingface.co/RDWLabz/Nitro-Specialists-R11).
 
-`python09` is an engine-side bank and is not one of the six adapters in this repository. The
+`python09` is an engine-side bank and is not one of the five adapters in this repository. The
 engine is an RDW Labz component and is not included here; serving notes are in
 [`docs/serving.md`](https://github.com/RDW-Labz/rdw-nitro/blob/main/docs/serving.md) in the
 GitHub record.
@@ -57,7 +57,6 @@ the recommended path for full quality or speed.
 | `switch` | 57,056,144 | 16 / 32 | 7 | Task specialist |
 | `route` | 57,056,144 | 16 / 32 | 7 | Task specialist: request routing |
 | `portable` | 57,056,144 | 16 / 32 | 7 | Task specialist: skill and tool selection |
-| `company` | 57,056,144 | 16 / 32 | 7 | Task specialist: company directory lookup |
 | `cuad` | 114,072,568 | 32 / 64 | 7 | Task specialist: contract clauses |
 
 R11 training: 160 steps, 5,477 dataset sequences, 57,016,320 trainable parameters, final train
@@ -76,7 +75,6 @@ All figures below are RDW Labz internal evaluations. They are not public-leaderb
 | `portable` | 97.62% |
 | `route` | +58.7 points |
 | `cuad` (contracts / CUAD) | +32.1 points |
-| `company` | No result reported; treat as experimental |
 
 A routed system that dispatches to the specialists scores **74.08%** on the internal eval150
 harness, against 67.21% for R11 greedy. That figure needs these adapters and a router. It is an

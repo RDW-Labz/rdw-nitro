@@ -2,7 +2,7 @@
 
 Derived from the promoted 2026-12-26 production router (SWE lane pinning with 0
 mid-trajectory lane flips, warm-start cuwarm1 contract bank, GPQA/AIME lane split),
-with private/internal banks excluded and every return value filtered through
+restricted to the public allowlist, with every return value filtered through
 PUBLIC_BANKS so `hybrid` serving never selects a missing or non-public bank.
 """
 import json
@@ -11,7 +11,7 @@ from pathlib import Path
 
 PY_BANK = 'python09'
 CUAD_BANK = 'cuwarm1'
-# Internal company directory adapters are not routed publicly.
+# Only PUBLIC_BANKS lanes are ever returned.
 FALLBACK_BANK = 'r11'
 
 # Public native banks shipped in Nitro-Specialists-R11 native_banks/ (plus r11 = base).
@@ -107,7 +107,8 @@ def select(q, lane, explicit, routes=None):
     lane = aliases.get(lane, lane)
     if lane in PUBLIC_BANKS:
         return lane
-    return routes.get(lane, FALLBACK_BANK)
+    v = routes.get(lane, FALLBACK_BANK)
+    return v if v in PUBLIC_BANKS else FALLBACK_BANK
 
 
 def high_math(q, text):
@@ -161,7 +162,7 @@ def _choose_inner(q, frames, video):
         return PY_BANK
     if q.get('tools'):
         return 'all'
-    # Public stack has no internal directory-lookup specialist.
+    # Public stack routes directory-style prompts to the base model.
     if 'directory lookup' in system_l:
         return FALLBACK_BANK
     if 'skill' in system_l and ('select' in system_l or 'choose' in system_l):

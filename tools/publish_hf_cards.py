@@ -6,7 +6,7 @@ LICENSE-APACHE-2.0, NOTICE and all listed visual assets (no multi-file commit sp
 and clean commit messages that name RDW Labz without mislabeling the license).
 
 Cards live in model_cards/hf/ and are uploaded as README.md. Auth: `HF_TOKEN` env var,
-local `~/.cache/huggingface/token` cache, or z13 secret manager `hf_token`.
+local `~/.cache/huggingface/token` cache. Run `hf auth login` or export `HF_TOKEN`.
 
 Usage:
     python3 tools/publish_hf_cards.py                 # upload cards + licence files + assets
@@ -54,33 +54,13 @@ REPOS = {
 ORG = "RDWLabz"
 
 
-def _secret(name: str) -> str | None:
-    env_path = Path("/home/cluer/Projects/secret-manager/wrapper/.env")
-    if not env_path.is_file():
-        return None
-    env = {}
-    for line in env_path.read_text().splitlines():
-        if "=" in line and not line.lstrip().startswith("#"):
-            k, v = line.strip().split("=", 1)
-            env[k] = v
-    base = f"http://127.0.0.1:{env.get('PORT', '8091')}"
-    req = urllib.request.Request(f"{base}/v1/secret/{name}",
-                                 headers={"Authorization": "Bearer " + env["AGENT_TOKEN"]})
-    with urllib.request.urlopen(req, timeout=15) as r:
-        data = json.loads(r.read().decode())
-    return data.get("value")
-
-
 def _token() -> str | None:
     cached = Path.home() / ".cache/huggingface/token"
     if cached.is_file():
         return cached.read_text().strip()
     if os.environ.get("HF_TOKEN"):
         return os.environ["HF_TOKEN"]
-    try:
-        return _secret("hf_token")
-    except Exception:
-        return None
+    return None
 
 
 def main() -> int:

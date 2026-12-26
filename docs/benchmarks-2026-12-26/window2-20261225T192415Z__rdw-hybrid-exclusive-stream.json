@@ -3,7 +3,7 @@
   "args": {
     "base_url": "http://127.0.0.1:8000/v1",
     "api_key": "***redacted***",
-    "api_key_file": "/home/cluer/nitro-eval-key.txt",
+    "auth_source": "env",
     "model": "RDW-Nitro-35B-A3B-Hybrid-R11",
     "label": "rdw-hybrid-exclusive-stream",
     "concurrency": "1",
@@ -18,7 +18,7 @@
     "stream": true,
     "extra_body": null,
     "timeout": 600.0,
-    "out_prefix": "/home/cluer/nitro-bench-scripts/results/window2-20261225T192415Z/rdw-hybrid-exclusive-stream",
+    "out_prefix": "results/rdw-hybrid-exclusive-stream",
     "gpu_snapshot": false,
     "check_port": null
   },

@@ -61,7 +61,7 @@ The engine:
 - runs the configured 262,144-token context window;
 - loads the 27-layer vision encoder for image and video input;
 - loads the specialist banks as selectable lanes: `switch`, `route`, `portable`, `cuad`,
-  `company`, and the code lane `python09`.
+  and the code lane `python09`.
 
 | Setting | As measured |
 |---|---|
@@ -119,7 +119,7 @@ table are carried from the base model.
 
 The specialists are LoRA adapters that the Strata engine loads as banks and serves as lanes.
 The adapters are published in
-[`RDWLabz/rdw-nitro-35b-a3b-adapters`](https://huggingface.co/RDWLabz/rdw-nitro-35b-a3b-adapters).
+[`RDWLabz/Nitro-Specialists-R11`](https://huggingface.co/RDWLabz/Nitro-Specialists-R11).
 
 | Lane | Used for | Internal result (paired, specialist against base) |
 |---|---|---|
@@ -127,10 +127,9 @@ The adapters are published in
 | `portable` | Skill and tool selection from a catalog | 97.62% |
 | `route` | Request routing | +58.7 points |
 | `cuad` | Contract clause extraction | +32.1 points |
-| `company` | Company directory lookup | No result reported; treat as experimental |
 | `python09` | Python code lane | 5/6 code tasks on the bench2 screen (below) |
 
-`python09` is an engine-side bank and is not one of the six adapters in the adapters repository.
+`python09` is an engine-side bank and is not one of the five adapters in the adapters repository.
 
 ## Evaluation (internal)
 
@@ -255,7 +254,6 @@ The first is the default condition; the second is the reasoning condition.
 - With thinking off, R11 missed two of seven math items on the bench2 screen and often departs
   from strict output formats. Turn reasoning on for math-style requests, and validate output
   format where it matters.
-- The `company` specialist has no reported result and should be treated as experimental.
 - The speed figure and the specialist lanes depend on the RDW Strata engine. Other runtimes
   will not reproduce them.
 - All evaluations are internal and have not been independently reproduced.
@@ -267,7 +265,7 @@ The first is the default condition; the second is the reasoning condition.
 | [`RDWLabz/rdw-nitro-35b-a3b`](https://huggingface.co/RDWLabz/rdw-nitro-35b-a3b) (this) | BF16 safetensors (3 shards), HF config and processor |
 | [`RDWLabz/rdw-nitro-35b-a3b-GGUF`](https://huggingface.co/RDWLabz/rdw-nitro-35b-a3b-GGUF) | GGUF, the R11 release form served by the Strata engine |
 | [`RDWLabz/rdw-nitro-35b-a3b-NVFP4`](https://huggingface.co/RDWLabz/rdw-nitro-35b-a3b-NVFP4) | NVFP4 expert / FP8 attention export for RTX 5090-class GPUs |
-| [`RDWLabz/rdw-nitro-35b-a3b-adapters`](https://huggingface.co/RDWLabz/rdw-nitro-35b-a3b-adapters) | R11 LoRA and five task specialists (switch, route, portable, cuad, company) |
+| [`RDWLabz/Nitro-Specialists-R11`](https://huggingface.co/RDWLabz/Nitro-Specialists-R11) | R11 LoRA and four task specialists (switch, route, portable, cuad) |
 
 ## Licence and attribution
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 import os, sys, json, time
-os.environ.setdefault("HF_HOME", "/home/cluer/.cache/huggingface")
+os.environ.setdefault("HF_HOME", os.path.join(os.path.expanduser("~"), ".cache", "huggingface"))
 import lm_eval
 from lm_eval import simple_evaluate
 from lm_eval.api.registry import register_model
@@ -43,7 +43,7 @@ class NitroChat(LocalChatCompletion):
 def main():
     ap = json.loads(sys.argv[1]) if len(sys.argv) > 1 else {}
     tasks = ap.get("tasks", [])
-    out = ap.get("out", "/home/cluer/bench-results.json")
+    out = ap.get("out", "bench-results.json")
     limit = ap.get("limit")
     max_gen = ap.get("max_gen_toks", 4096)
     os.environ["NITRO_REASONING"] = ap.get("reasoning", "off")

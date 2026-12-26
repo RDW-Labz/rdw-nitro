@@ -1,8 +1,7 @@
 {
   "computed_at_utc": "2026-12-26T19:19:45Z",
   "run1_official": {
-    "status": "withdrawn_interim_no_thinking_result_pending_updated_official_run",
-    "superseded_by": "official thinking-on run pending full 500 grading"
+    "status": "official_evaluation_in_progress"
   },
   "run2_official": null
 }

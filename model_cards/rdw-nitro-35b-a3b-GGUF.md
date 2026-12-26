@@ -32,7 +32,7 @@ result.
 
 Serve these files with the **RDW Strata native Rust engine** (`rdwqwen4`), with the **vision
 encoder enabled** and the **task-specialist banks loaded** (`switch`, `route`, `portable`,
-`cuad`, `company`, plus the code lane `python09`). This is the recommended path. The engine
+`cuad`, plus the code lane `python09`). This is the recommended path. The engine
 serves the model natively with MTP speculation, keeps the PLE table in host RAM and runs a
 262,144-token context. Measured on one RTX 5090 (32 GB): **420.9 tok/s** peak median
 single-stream (388.13 tok/s warm) on quantized `native5/all.gguf` in a serial queue with MTP
