@@ -71,7 +71,7 @@ python3 ./nitro-setup/setup_stack.py --dir ./nitro-full-stack
 python3 ./nitro-full-stack/RDW-Hybrid/run_stack.py --port 8000
 ```
 
-Verify in another terminal (checks `/health`, auto-routing, explicit `cuwarm1` selection, public company exclusion, prefix-cache hits, and SSE streaming):
+Verify in another terminal (checks `/health`, auto-routing, explicit `cuwarm1` selection, public allowlist enforcement, prefix-cache hits, and SSE streaming):
 
 ```bash
 python3 ./nitro-full-stack/RDW-Hybrid/smoke_test.py --base-url http://127.0.0.1:8000
@@ -81,7 +81,7 @@ curl http://127.0.0.1:8000/v1/chat/completions \
   -d '{"model":"nitro","chat_template_kwargs":{"enable_thinking":false},"max_tokens":256,"messages":[{"role":"user","content":"Write a Python function that reverses a linked list."}]}'
 ```
 
-To use a specific bank, pass `"specialist": "cuwarm1"` (or `"python09"`, `"all"`, `"r11"`, ...) in the request body or header `X-RDW-Specialist: cuwarm1`. The response header `X-Nitro-Adapter` and field `nitro_specialist` report the bank that actually served the request. The public router auto-routes code/SWE to `python09` (pinned per trajectory so the prefix cache stays warm), contracts to `cuwarm1`, GPQA/high-effort math/tools to `all`, and AIME/general chat to base `r11`. **Internal company/directory adapters are not in the public router or `native_banks/` pack.**
+To use a specific bank, pass `"specialist": "cuwarm1"` (or `"python09"`, `"all"`, `"r11"`, ...) in the request body or header `X-RDW-Specialist: cuwarm1`. The response header `X-Nitro-Adapter` and field `nitro_specialist` report the bank that actually served the request. The public router auto-routes code/SWE to `python09` (pinned per trajectory so the prefix cache stays warm), contracts to `cuwarm1`, GPQA/high-effort math/tools to `all`, and AIME/general chat to base `r11`. **Private organization-specific adapters are not in the public router or `native_banks/` pack.**
 
 **Prefer manual downloads of all three repos?** The three commands below download all three local trees side by side (note that `hf download` of `Nitro-35B-A3B-R11` defaults to the full 105 GB BF16 checkpoint; add `--include` patterns if you only want GGUF or tokenizer files):
 
@@ -320,7 +320,6 @@ lanes. See the catalog and routing record at
 | `portable` | Tool selection from a catalog | 97.62 (84 cases) |
 | `route` | Request routing | 98.67 (75 cases) |
 | `cuad` | Contract clause extraction | 64.45 token F1 (48 cases) |
-| `company` | Company directory lookup | 35.71 (28 cases), weakest lane |
 | `python09` | Python code lane | 90 (20 executable coding cases) |
 | `math` / science lanes | High-effort math and multiple-choice science | 86.67 / 85 (15 / 20 cases) |
 
@@ -344,7 +343,6 @@ combines policy and inference settings. These cases were used during tuning.
 
 | Lane | Cases | Score / 100 |
 |---|---:|---:|
-| Directory | 28 | 35.71 |
 | Tool selection | 84 | 97.62 |
 | Skill switching | 140 | 100 |
 | Routing | 75 | 98.67 |
@@ -475,7 +473,7 @@ the 420.9 tok/s run name MTP drafting, so that figure is not reported here as a 
 - With thinking off, R11 missed two of seven math items on the bench2 screen and often departs
   from strict output formats. Turn reasoning on for math-style requests and validate output
   format where it matters.
-- Custom internal directory/domain LoRAs are kept out of the public router and `native_banks/` pack; custom company LoRAs are a separate RDW Labz service.
+- Custom organization-specific LoRAs are a separate RDW Labz service and are not part of the public router or `native_banks/` pack.
 - The speed figures and native specialist banks depend on the RDW-Hybrid engine; GGUF in llama.cpp
   is a compatibility fallback and runs at stock llama.cpp speed (see upgrade table above).
 - The 420.9 tok/s figure was measured on the quantized `native5/all.gguf` build, which is public in

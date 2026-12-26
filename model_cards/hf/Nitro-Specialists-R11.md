@@ -30,11 +30,11 @@ tags:
 
 The specialist layer for **RDW-Nitro-35B-A3B (R11)**, RDW Labz's fine-tune of
 [`Egzakta/Kvark-Sparkle-2.0-35B-A3B`](https://huggingface.co/Egzakta/Kvark-Sparkle-2.0-35B-A3B)
-(Apache-2.0). This repository hosts **20 specialist LoRA adapters** under `adapters/` (the 19 initial final/early variants
-plus the promoted `cuwarm1` warm-start contract adapter) and, for direct RDW-Hybrid serving, the prebuilt
-**native engine bank pack** under `native_banks/` (`base` R11 projections plus 14 public lane bank files — 15
-bank files + `SHA256SUMS`/`MANIFEST.json`/`layout.json`, with no company banks). Private training examples are not
-hosted here.
+(Apache-2.0). This repository hosts **19 public specialist LoRA adapters** under `adapters/` (12 final adapters, 7 early
+variants, including the promoted `cuwarm1` warm-start contract adapter) and, for direct RDW-Hybrid serving, the
+prebuilt **native engine bank pack** under `native_banks/` (`base` R11 projections plus 14 public lane bank files —
+15 bank files + `SHA256SUMS`/`MANIFEST.json`/`layout.json`, public banks only). Private training examples and
+organization-specific adapters are not hosted here.
 
 ## Recommended: run all 3 Nitro repos together (RDW-Hybrid full stack)
 
@@ -63,7 +63,7 @@ python3 ./nitro-setup/setup_stack.py --dir ./nitro-full-stack
 python3 ./nitro-full-stack/RDW-Hybrid/run_stack.py --port 8000
 ```
 
-Verify in another terminal (checks `/health`, auto-routing, explicit `cuwarm1` selection, public company exclusion, prefix-cache hits, and SSE streaming):
+Verify in another terminal (checks `/health`, auto-routing, explicit `cuwarm1` selection, public allowlist enforcement, prefix-cache hits, and SSE streaming):
 
 ```bash
 python3 ./nitro-full-stack/RDW-Hybrid/smoke_test.py --base-url http://127.0.0.1:8000
@@ -73,7 +73,7 @@ curl http://127.0.0.1:8000/v1/chat/completions \
   -d '{"model":"nitro","chat_template_kwargs":{"enable_thinking":false},"max_tokens":256,"messages":[{"role":"user","content":"Write a Python function that reverses a linked list."}]}'
 ```
 
-To use a specific bank, pass `"specialist": "cuwarm1"` (or `"python09"`, `"all"`, `"r11"`, ...) in the request body or header `X-RDW-Specialist: cuwarm1`. The response header `X-Nitro-Adapter` and field `nitro_specialist` report the bank that actually served the request. The public router auto-routes code/SWE to `python09` (pinned per trajectory so the prefix cache stays warm), contracts to `cuwarm1`, GPQA/high-effort math/tools to `all`, and AIME/general chat to base `r11`. **Internal company/directory adapters are not in the public router or `native_banks/` pack.**
+To use a specific bank, pass `"specialist": "cuwarm1"` (or `"python09"`, `"all"`, `"r11"`, ...) in the request body or header `X-RDW-Specialist: cuwarm1`. The response header `X-Nitro-Adapter` and field `nitro_specialist` report the bank that actually served the request. The public router auto-routes code/SWE to `python09` (pinned per trajectory so the prefix cache stays warm), contracts to `cuwarm1`, GPQA/high-effort math/tools to `all`, and AIME/general chat to base `r11`. **Private organization-specific adapters are not in the public router or `native_banks/` pack.**
 
 **Prefer manual downloads of all three repos?** The three commands below download all three local trees side by side (note that `hf download` of `Nitro-35B-A3B-R11` defaults to the full 105 GB BF16 checkpoint; add `--include` patterns if you only want GGUF or tokenizer files):
 
@@ -112,11 +112,12 @@ these specialist banks or the tested vision path.
 ## Repository contents
 
 `adapters/` holds the adapter weights (`adapter_model.safetensors` + `adapter_config.json` + README
-per lane). The **recommended public PEFT adapters** are `cuwarm1` (promoted contract specialist), `python09`
-(code), `switch`, `route`, `portable`, `cuad` (previous contract generation, retained for comparison),
-`reason09`, `chrono09`, `detail09`, `fusion09`, `ground09`, `lens09`, and the early variants of the seven newer
-lanes. Legacy experimental adapter directories from the initial upload are left untouched on disk for URL
-backward compatibility, but are excluded from the public router, recommendations, and `native_banks/`.
+per lane). All **19 public PEFT adapter directories** present in this repository:
+`cuwarm1` (promoted contract specialist), `python09` (code), `switch`, `route`, `portable`,
+`cuad` (previous contract generation, retained for comparison), `reason09`, `chrono09`, `detail09`,
+`fusion09`, `ground09`, `lens09`, and the seven `*early` variants (`chrono09early`, `detail09early`,
+`fusion09early`, `ground09early`, `lens09early`, `python09early`, `reason09early`). Custom organization-specific
+LoRAs are a separate RDW Labz service and are not part of this public release.
 
 `native_banks/` holds ready-to-load RDW-Hybrid engine bank files — the exact format loaded by `rdw-cuda` —
 so users running the 3-repo native stack do not need to convert PEFT adapters themselves. Included banks:
@@ -134,19 +135,18 @@ executable routes. Counts depend on which of these is being measured.
 
 | Group | Checkpoints | Role |
 |---|---|---|
-| Original text | `company`, `portable`, `switch`, `route`, `cuad` | Directory lookup, tool selection, skill switching, routing, contract extraction |
+| Core routing & contracts | `portable`, `switch`, `route`, `cuad`, `cuwarm1` | Tool selection, skill switching, routing, and contract extraction (`cuwarm1` promoted) |
 | Additional text | `python09`, `reason09` | Code and reasoning |
 | Visual reasoning on the text side | `chrono09`, `detail09`, `fusion09`, `ground09` | Time, detail, comparison and grounding |
 | Visual encoder | `lens09` | Vision projection changes |
 
-The seven newer names each have early and final variants: 14 newer variants alongside five
-original adapters. The 17 text-side checkpoints and two visual checkpoints do not represent 19
-independent capabilities. Additional training experiments have separate histories.
+Seven adapter names (`chrono09`, `detail09`, `fusion09`, `ground09`, `lens09`, `python09`,
+`reason09`) each have early and final variants (14 variants), alongside `cuad`, `cuwarm1`,
+`portable`, `switch` and `route` — 19 adapter directories in total. These checkpoints do not
+represent 19 independent capabilities.
 
-The `all` bank merges the five original text adapters. The R11 control uses unadapted serving
-projections. `company200` doubles the original company delta; on the paired cases it recovered
-10/28 versus 0/28 with the initial scaling. The same directory suite informed the tuning
-decision.
+The R11 control uses unadapted serving projections; prebuilt native bank files for public lanes
+are in `native_banks/`. Custom organization-specific LoRAs are provided as a separate service.
 
 A request may name an explicit specialist or use a named task lane. Adapter compatibility
 requires the matching base model, projection ordering and scaling metadata.
@@ -177,8 +177,7 @@ The in-process selection step took 1.38 microseconds median and 19.47 microsecon
 replay, excluding model work and adapter application.
 
 On 20 sampled-video cases, `fusion09` with `lens09` scored 10/20 and `lens09` alone scored 8/20.
-General video now uses `fusion09`; explicit chronological prompts retain `chrono09`. Directory
-lookup remains the weakest lane at 10/28. The live 450-case run scored 5/10 on sampled video and
+General video now uses `fusion09`; explicit chronological prompts retain `chrono09`. The live 450-case run scored 5/10 on sampled video and
 5/10 on still images. All results are internal calibration data and the cases overlap internal
 workloads.
 
@@ -249,7 +248,7 @@ not with this PEFT snippet.
 - Vision specialists are lightly evaluated: sampled video and still images each scored 5/10 in the
   450-case live run.
 - Specialist effects depend on the RDW Strata engine and the matching base/projection metadata.
-- `adapters/` hosts 19 initial LoRA adapters (~920 MB) plus `adapters/cuwarm1` (~114 MB); `native_banks/`
+- `adapters/` hosts 19 public LoRA adapters (~1.03 GB total); `native_banks/`
   hosts the prebuilt native engine bank files (~3.7 GB total). Private training examples are not included.
 
 ## Licence and attribution
