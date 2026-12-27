@@ -55,7 +55,7 @@ Requirements: Linux x86_64, **RTX 5090 (sm_120)** or **RTX 4090 (sm_89)**, **≥
 `setup_stack.py` downloads all three Nitro repos and links them into one `runtime/` directory. It also fetches the public upstream base IQ pack (`.q4iq` trunk, PLE table, DFlash2 pack) from `chenwainuo/Qwen4-35B-A3B-qwen4_fast` (~27.4 GB, SHA-256 verified) and uses Nitro's tokenizer from `Nitro-35B-A3B-R11` (~3.7 GB native bank pack from `Nitro-Specialists-R11` + binaries/scripts from `RDW-Hybrid`).
 
 ```bash
-pip install -U "huggingface_hub>=0.30" jinja2 tokenizers numpy
+pip install -U "huggingface_hub>=0.30" jinja2 "tokenizers>=0.20,<1.0" numpy
 
 # Fetch setup_stack.py from the RDW-Hybrid repo, then download and assemble all 3 Nitro repos
 hf download RDWLabz/RDW-Hybrid setup_stack.py --local-dir ./nitro-setup

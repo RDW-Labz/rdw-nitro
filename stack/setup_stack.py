@@ -15,7 +15,7 @@ from `<dir>` starts the RDW-Hybrid native server with the public specialist rout
 Requirements:
   - Linux x86_64, NVIDIA RTX 5090 (sm_120) or RTX 4090 (sm_89), >= 48 GB system RAM (PLE table lives in host RAM),
     CUDA 13 runtime libraries (cuBLAS 13: libcublas.so.13 + libcublasLt.so.13).
-  - Python >= 3.10 with: pip install -U "huggingface_hub>=0.30" jinja2 tokenizers numpy
+  - Python >= 3.10 with: pip install -U "huggingface_hub>=0.30" jinja2 "tokenizers>=0.20,<1.0" numpy
 """
 import argparse
 import hashlib
@@ -83,7 +83,7 @@ def main():
     try:
         from huggingface_hub import snapshot_download
     except ImportError:
-        sys.exit('Install dependencies first: pip install -U "huggingface_hub>=0.30" jinja2 tokenizers numpy')
+        sys.exit('Install dependencies first: pip install -U "huggingface_hub>=0.30" jinja2 "tokenizers>=0.20,<1.0" numpy')
 
     root = Path(args.dir).resolve()
     root.mkdir(parents=True, exist_ok=True)
