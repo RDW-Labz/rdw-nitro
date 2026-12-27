@@ -1,6 +1,6 @@
 """RDW Nitro R11 candidate live router (routing.py drop-in).
 Stable SWE lane pinning (0 mid-trajectory lane flips, cache-consistent), evidence-backed AIME/GPQA/CUAD rules.
-Placeholders python09, cuwarm1, company200 substituted at promotion time.
+Public-safe placeholders only; internal lane names removed for the public pack.
 """
 import re
 
@@ -11,7 +11,7 @@ COMPANY_BANK = 'python09'    # internal-only; remove for public pack
 aliases = {
     'math': 'aime', 'science': 'gpqa', 'code': 'swe', 'python': 'swe',
     'contract': 'cuad', 'image': 'vision_image', 'video': 'vision_video',
-    'directory': 'company', 'tools': 'portable', 'routing': 'route',
+    'directory': 'r11', 'tools': 'portable', 'routing': 'route',
 }
 
 _explain = re.compile(r'^\s*(?:please\s+)?(?:explain|describe|define|compare|why\b|what (?:does|is (?:an? |the (?:meaning|difference)))|how (?:do|does)\b)', re.I)
