@@ -1,0 +1,85 @@
+diff --git a/routing.py b/routing.py
+index ef669bc..3964632 100644
+--- a/routing.py
++++ b/routing.py
+@@ -194,6 +194,79 @@ def _choose_inner(q, frames, video):
+     return FALLBACK_BANK
+ 
+ 
+-def choose(q, frames=0, video=False):
++def _baseline_choose_unpatched_kv(q, frames=0, video=False):
+     out = _choose_inner(q, frames, video)
+     return out if out in PUBLIC_BANKS else FALLBACK_BANK
++
++
++_kv_router_singleton = None
++
++
++def _kv_router_enabled_env():
++    import os
++    return os.environ.get('NITRO_KV_CONFORMAL_ROUTER', '0') == '1'
++
++
++def _get_kv_router():
++    global _kv_router_singleton
++    if _kv_router_singleton is None:
++        import math, os, sys
++        from pathlib import Path
++        candidates = []
++        pkg_parent = os.environ.get('NITRO_KV_CONFORMAL_PKG_PARENT')
++        if pkg_parent:
++            candidates.append(Path(pkg_parent))
++        here = Path(__file__).resolve().parent
++        candidates.extend([here / 'experiments', here.parent / 'experiments', here.parent.parent / 'experiments'])
++        for base in candidates:
++            if (base / 'kv_conformal_router' / 'router.py').is_file():
++                if str(base) not in sys.path:
++                    sys.path.insert(0, str(base))
++                break
++        from kv_conformal_router.conformal import Calibrator
++        from kv_conformal_router.router import KVConformalLaneRouter, RouterConfig, compute_allowed_banks
++
++        banks_dir = Path(os.environ.get('NITRO_KV_CONFORMAL_BANKS_DIR', str(Path.cwd() / 'banks')))
++        fallback_banks = set(PUBLIC_BANKS)
++        allowed = compute_allowed_banks(banks_dir if banks_dir.is_dir() else None, fallback=fallback_banks)
++        fast_bank = os.environ.get('NITRO_KV_CONFORMAL_FAST_BANK') or PY_BANK
++        frontier_bank = os.environ.get('NITRO_KV_CONFORMAL_FRONTIER_BANK') or 'r11'
++        if frontier_bank not in allowed and allowed:
++            frontier_bank = sorted(allowed)[0]
++        alpha = float(os.environ.get('NITRO_KV_CONFORMAL_ALPHA', '0.05'))
++        # Default staged calibrator is UNCALIBRATED (ready=False -> fail closed to frontier).
++        cal = Calibrator(q_hat=-math.inf, risk_alpha=alpha, n=0, empirical_risk=1.0, unbounded=True)
++        cal_json = os.environ.get('NITRO_KV_CONFORMAL_CALIBRATOR_JSON')
++        if cal_json:
++            import json as _json
++            snap = _json.loads(Path(cal_json).read_text())
++            cal = Calibrator(q_hat=float(snap['q_hat']), risk_alpha=float(snap['risk_alpha']),
++                             n=int(snap['n']), empirical_risk=float(snap['empirical_risk']),
++                             unbounded=bool(snap['unbounded']))
++        _kv_router_singleton = KVConformalLaneRouter(
++            config=RouterConfig(enabled=True, frontier_bank=frontier_bank, fast_bank=fast_bank, risk_alpha=alpha),
++            allowed_banks=allowed,
++            calibrator=cal,
++            sticky_only=(os.environ.get('NITRO_KV_CONFORMAL_STICKY_ONLY', '0') == '1'),
++        )
++    return _kv_router_singleton
++
++
++def choose(q, frames=0, video=False):
++    if not _kv_router_enabled_env():
++        return _baseline_choose_unpatched_kv(q, frames, video)
++    import hashlib as _hashlib
++    import os as _os
++    d = normalize(q)
++    messages = d.get('messages', [])
++    sys_txt = ' '.join(_content(m) for m in messages if m.get('role') in ('system', 'developer'))
++    user_txts = [_content(m) for m in messages if m.get('role') == 'user']
++    seed_txt = sys_txt[:1024] + '\x00' + (user_txts[0][:4096] if user_txts else '')
++    session_key = _hashlib.sha1(seed_txt.encode('utf-8', 'replace')).hexdigest()[:24]
++    tenant = _os.environ.get('NITRO_KV_CONFORMAL_TENANT', 'staged')
++    base_fn = lambda msgs: _baseline_choose_unpatched_kv({**q, 'messages': msgs}, frames, video)
++    choice = _get_kv_router().choose_turn(
++        session_key=session_key, tenant_id=tenant, messages=messages,
++        explicit_specialist=((q.get('specialist') or q.get('lane')) if isinstance(q, dict) else None), base_choose=base_fn,
++    )
++    return choice.bank

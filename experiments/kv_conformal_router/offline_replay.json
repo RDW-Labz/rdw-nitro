@@ -1,0 +1,1262 @@
+{
+  "conformal_risk_control_200_splits": {
+    "primary_non_empty_policy": {
+      "data_file": "replay/paired_primary_non_empty.json",
+      "meta": {
+        "pair_label": "Protocol F (best_think_v1, enable_thinking=True, context_window=65536, step_limit=100, timeout_s=1800, Archon run2_pre*) vs Protocol S (best_nothink_v2, enable_thinking=False, context_window=32768, step_limit=100, timeout_s=1800, VM100 best_nothink_v2_h1_300)",
+        "policy": "non_empty_both: both protocols' instance outcomes in {resolved, unresolved_non_empty}; empty_patch and missing_report excluded from pair and reported in exclusion_breakdown",
+        "overlap_ids_total": 204,
+        "exclusion_breakdown": {
+          "both_non_empty_tested": 147,
+          "empty_patch_frontier_only": 5,
+          "empty_patch_fast_only": 50,
+          "empty_patch_both": 2,
+          "missing_report_any": 0
+        },
+        "n_paired": 147,
+        "n_points": 147,
+        "prompt_source_counts": {
+          "frontier_traj_initial_prompt": 147,
+          "fast_traj_initial_prompt_fallback": 0
+        },
+        "identical_initial_prompt_sha256_between_protocols": 147,
+        "traj_submission_sha256_equals_graded_patch_sha256_count": 147,
+        "paired_patch_hash_digest_frontier": "6a797743e3ce307adfef3b08822273d9cbab5a74dbf8e9e099c4ecc3b718e2c1"
+      },
+      "results": {
+        "n_paired": 147,
+        "n_cal_half": 73,
+        "n_test_half": 74,
+        "n_splits": 200,
+        "seed_rule": "random.Random(20261227 * 1000 + split_index), split_index in 0..199",
+        "routing_rule": "routed_fast iff (cal.ready and test_score < cal.q_hat); unready fails closed to frontier",
+        "marginal_bound_meaning": "CRC marginal bound targets P(routed_fast AND quality_dropped) under exchangeability, NOT conditional P(quality_dropped | routed_fast)",
+        "percentile_method": "nearest-rank: sorted[ceil(0.95*n)-1] (0-indexed), exact",
+        "by_alpha": {
+          "0.05": {
+            "alpha": 0.05,
+            "min_cal_n_for_zero_drops_exact": 19,
+            "cal_half_meets_min_cal_n_for_zero_drops": true,
+            "ready_true_count": 200,
+            "ready_false_count": 0,
+            "ready_false_fraction": 0.0,
+            "mean_joint_risk": 0.04418918918918919,
+            "p95_joint_risk": 0.10810810810810811,
+            "max_joint_risk": 0.17567567567567569,
+            "fraction_splits_joint_risk_le_alpha": 0.615,
+            "mean_all_test_fast_joint_risk_baseline": 0.1518918918918919,
+            "mean_routed_fast_fraction": 0.34871621621621623,
+            "fraction_splits_with_any_fast_routed": 1.0,
+            "conditional_p_drop_given_fast_over_defined_splits": {
+              "defined_splits_count": 200,
+              "undefined_splits_routed_zero_fast_count": 0,
+              "mean": 0.10930938332523742,
+              "p95": 0.18181818181818182,
+              "note": "Conditional precision metric; undefined (excluded) on splits where 0 test items routed fast. Conformal bound applies to marginal joint rate above, not this conditional rate."
+            },
+            "mean_q_hat_over_ready_calibrations": 5.222155,
+            "min_q_hat_over_ready_calibrations": 4.869,
+            "max_q_hat_over_ready_calibrations": 7.0
+          },
+          "0.1": {
+            "alpha": 0.1,
+            "min_cal_n_for_zero_drops_exact": 9,
+            "cal_half_meets_min_cal_n_for_zero_drops": true,
+            "ready_true_count": 200,
+            "ready_false_count": 0,
+            "ready_false_fraction": 0.0,
+            "mean_joint_risk": 0.09695945945945947,
+            "p95_joint_risk": 0.17567567567567569,
+            "max_joint_risk": 0.24324324324324326,
+            "fraction_splits_joint_risk_le_alpha": 0.6,
+            "mean_all_test_fast_joint_risk_baseline": 0.1518918918918919,
+            "mean_routed_fast_fraction": 0.7469594594594594,
+            "fraction_splits_with_any_fast_routed": 1.0,
+            "conditional_p_drop_given_fast_over_defined_splits": {
+              "defined_splits_count": 200,
+              "undefined_splits_routed_zero_fast_count": 0,
+              "mean": 0.12266613363828895,
+              "p95": 0.1917808219178082,
+              "note": "Conditional precision metric; undefined (excluded) on splits where 0 test items routed fast. Conformal bound applies to marginal joint rate above, not this conditional rate."
+            },
+            "mean_q_hat_over_ready_calibrations": 6.60569,
+            "min_q_hat_over_ready_calibrations": 5.315,
+            "max_q_hat_over_ready_calibrations": 12.401000000000002
+          },
+          "0.2": {
+            "alpha": 0.2,
+            "min_cal_n_for_zero_drops_exact": 4,
+            "cal_half_meets_min_cal_n_for_zero_drops": true,
+            "ready_true_count": 200,
+            "ready_false_count": 0,
+            "ready_false_fraction": 0.0,
+            "mean_joint_risk": 0.1497972972972973,
+            "p95_joint_risk": 0.20270270270270271,
+            "max_joint_risk": 0.24324324324324326,
+            "fraction_splits_joint_risk_le_alpha": 0.94,
+            "mean_all_test_fast_joint_risk_baseline": 0.1518918918918919,
+            "mean_routed_fast_fraction": 0.9829054054054054,
+            "fraction_splits_with_any_fast_routed": 1.0,
+            "conditional_p_drop_given_fast_over_defined_splits": {
+              "defined_splits_count": 200,
+              "undefined_splits_routed_zero_fast_count": 0,
+              "mean": 0.15211504079648555,
+              "p95": 0.20270270270270271,
+              "note": "Conditional precision metric; undefined (excluded) on splits where 0 test items routed fast. Conformal bound applies to marginal joint rate above, not this conditional rate."
+            },
+            "mean_q_hat_over_ready_calibrations": 11.172320000000001,
+            "min_q_hat_over_ready_calibrations": 7.142,
+            "max_q_hat_over_ready_calibrations": 12.401000000000002
+          }
+        },
+        "score_label_association": {
+          "pearson_corr_score_vs_quality_dropped": 0.12500445665953064,
+          "mean_score_when_dropped": 6.310772727272727,
+          "mean_score_when_not_dropped": 5.84844,
+          "overall_marginal_drop_fraction": 0.14965986394557823
+        }
+      }
+    },
+    "primary_all_graded_sensitivity_policy": {
+      "data_file": "replay/paired_primary_all_graded_sensitivity.json",
+      "meta": {
+        "pair_label": "Same Pair 1 protocols as paired_primary_non_empty.json; sensitivity policy including official empty-patch-unresolved outcomes",
+        "policy": "all_officially_graded_empty_counts_unresolved: official swebench semantics where empty patch scores unresolved; only missing_report excluded; reported separately from primary non-empty policy and never mixed",
+        "overlap_ids_total": 204,
+        "exclusion_breakdown": {
+          "both_non_empty_tested": 147,
+          "empty_patch_frontier_only": 5,
+          "empty_patch_fast_only": 50,
+          "empty_patch_both": 2,
+          "missing_report_any": 0
+        },
+        "n_paired": 204,
+        "n_points": 204,
+        "prompt_source_counts": {
+          "frontier_traj_initial_prompt": 204,
+          "fast_traj_initial_prompt_fallback": 0
+        },
+        "identical_initial_prompt_sha256_between_protocols": 204,
+        "traj_submission_sha256_equals_graded_patch_sha256_count": 204,
+        "paired_patch_hash_digest_frontier": "9d74f2a4aa094433e8623bf240bed992f75d397a19fec5f04d73ab99f1652b1f"
+      },
+      "results": {
+        "n_paired": 204,
+        "n_cal_half": 102,
+        "n_test_half": 102,
+        "n_splits": 200,
+        "seed_rule": "random.Random(20261227 * 1000 + split_index), split_index in 0..199",
+        "routing_rule": "routed_fast iff (cal.ready and test_score < cal.q_hat); unready fails closed to frontier",
+        "marginal_bound_meaning": "CRC marginal bound targets P(routed_fast AND quality_dropped) under exchangeability, NOT conditional P(quality_dropped | routed_fast)",
+        "percentile_method": "nearest-rank: sorted[ceil(0.95*n)-1] (0-indexed), exact",
+        "by_alpha": {
+          "0.05": {
+            "alpha": 0.05,
+            "min_cal_n_for_zero_drops_exact": 19,
+            "cal_half_meets_min_cal_n_for_zero_drops": true,
+            "ready_true_count": 200,
+            "ready_false_count": 0,
+            "ready_false_fraction": 0.0,
+            "mean_joint_risk": 0.045588235294117645,
+            "p95_joint_risk": 0.08823529411764706,
+            "max_joint_risk": 0.14705882352941177,
+            "fraction_splits_joint_risk_le_alpha": 0.64,
+            "mean_all_test_fast_joint_risk_baseline": 0.3340196078431373,
+            "mean_routed_fast_fraction": 0.14769607843137256,
+            "fraction_splits_with_any_fast_routed": 1.0,
+            "conditional_p_drop_given_fast_over_defined_splits": {
+              "defined_splits_count": 200,
+              "undefined_splits_routed_zero_fast_count": 0,
+              "mean": 0.29223714519972604,
+              "p95": 0.43333333333333335,
+              "note": "Conditional precision metric; undefined (excluded) on splits where 0 test items routed fast. Conformal bound applies to marginal joint rate above, not this conditional rate."
+            },
+            "mean_q_hat_over_ready_calibrations": 4.895315,
+            "min_q_hat_over_ready_calibrations": 4.776,
+            "max_q_hat_over_ready_calibrations": 5.239
+          },
+          "0.1": {
+            "alpha": 0.1,
+            "min_cal_n_for_zero_drops_exact": 9,
+            "cal_half_meets_min_cal_n_for_zero_drops": true,
+            "ready_true_count": 200,
+            "ready_false_count": 0,
+            "ready_false_fraction": 0.0,
+            "mean_joint_risk": 0.09348039215686274,
+            "p95_joint_risk": 0.17647058823529413,
+            "max_joint_risk": 0.2647058823529412,
+            "fraction_splits_joint_risk_le_alpha": 0.63,
+            "mean_all_test_fast_joint_risk_baseline": 0.3340196078431373,
+            "mean_routed_fast_fraction": 0.32044117647058823,
+            "fraction_splits_with_any_fast_routed": 1.0,
+            "conditional_p_drop_given_fast_over_defined_splits": {
+              "defined_splits_count": 200,
+              "undefined_splits_routed_zero_fast_count": 0,
+              "mean": 0.28100066268108664,
+              "p95": 0.37209302325581395,
+              "note": "Conditional precision metric; undefined (excluded) on splits where 0 test items routed fast. Conformal bound applies to marginal joint rate above, not this conditional rate."
+            },
+            "mean_q_hat_over_ready_calibrations": 5.181285,
+            "min_q_hat_over_ready_calibrations": 4.95,
+            "max_q_hat_over_ready_calibrations": 5.68
+          },
+          "0.2": {
+            "alpha": 0.2,
+            "min_cal_n_for_zero_drops_exact": 4,
+            "cal_half_meets_min_cal_n_for_zero_drops": true,
+            "ready_true_count": 200,
+            "ready_false_count": 0,
+            "ready_false_fraction": 0.0,
+            "mean_joint_risk": 0.18700980392156863,
+            "p95_joint_risk": 0.27450980392156865,
+            "max_joint_risk": 0.4215686274509804,
+            "fraction_splits_joint_risk_le_alpha": 0.61,
+            "mean_all_test_fast_joint_risk_baseline": 0.3340196078431373,
+            "mean_routed_fast_fraction": 0.595,
+            "fraction_splits_with_any_fast_routed": 1.0,
+            "conditional_p_drop_given_fast_over_defined_splits": {
+              "defined_splits_count": 200,
+              "undefined_splits_routed_zero_fast_count": 0,
+              "mean": 0.3076210307610987,
+              "p95": 0.375,
+              "note": "Conditional precision metric; undefined (excluded) on splits where 0 test items routed fast. Conformal bound applies to marginal joint rate above, not this conditional rate."
+            },
+            "mean_q_hat_over_ready_calibrations": 5.797805,
+            "min_q_hat_over_ready_calibrations": 5.32,
+            "max_q_hat_over_ready_calibrations": 7.626
+          }
+        },
+        "score_label_association": {
+          "pearson_corr_score_vs_quality_dropped": 0.09856438948498612,
+          "mean_score_when_dropped": 6.133739130434782,
+          "mean_score_when_not_dropped": 5.838962962962963,
+          "overall_marginal_drop_fraction": 0.3382352941176471
+        }
+      }
+    },
+    "small_fair_contrast_non_empty_policy": {
+      "data_file": "replay/paired_small_fair_non_empty.json",
+      "meta": {
+        "pair_label": "Small-N real contrast: Protocol F (best_think_v1, timeout_s=1800) vs fair250_nothink auto run dirs graded on LXC125 fair_roll_* done=True only (step_limit=250, timeout_s=1800; note step_limit differs 100 vs 250 -> disclosed cross-budget small-N fail-closed demo only, NOT a score comparison)",
+        "policy": "non_empty_both; only LXC jobs with RESULT.json done==True and missing_report_count==0 used (3 failed done=False fair_roll jobs excluded entirely)",
+        "overlap_ids_total": 20,
+        "exclusion_breakdown": {
+          "both_non_empty_tested": 20,
+          "empty_patch_frontier_only": 0,
+          "empty_patch_fast_only": 0,
+          "empty_patch_both": 0,
+          "missing_report_any": 0
+        },
+        "n_paired": 20,
+        "n_points": 20,
+        "prompt_source_counts": {
+          "frontier_traj_initial_prompt": 20,
+          "fast_traj_initial_prompt_fallback": 0
+        },
+        "identical_initial_prompt_sha256_between_protocols": 20,
+        "traj_submission_sha256_equals_graded_patch_sha256_count": 20,
+        "paired_patch_hash_digest_frontier": "fb8c9e8ef3a310e911b36071b790d679f943d08abcec5aadbf5ccfc114947765"
+      },
+      "results": {
+        "n_paired": 20,
+        "n_cal_half": 10,
+        "n_test_half": 10,
+        "n_splits": 200,
+        "seed_rule": "random.Random(20261227 * 1000 + split_index), split_index in 0..199",
+        "routing_rule": "routed_fast iff (cal.ready and test_score < cal.q_hat); unready fails closed to frontier",
+        "marginal_bound_meaning": "CRC marginal bound targets P(routed_fast AND quality_dropped) under exchangeability, NOT conditional P(quality_dropped | routed_fast)",
+        "percentile_method": "nearest-rank: sorted[ceil(0.95*n)-1] (0-indexed), exact",
+        "by_alpha": {
+          "0.05": {
+            "alpha": 0.05,
+            "min_cal_n_for_zero_drops_exact": 19,
+            "cal_half_meets_min_cal_n_for_zero_drops": false,
+            "ready_true_count": 0,
+            "ready_false_count": 200,
+            "ready_false_fraction": 1.0,
+            "mean_joint_risk": 0.0,
+            "p95_joint_risk": 0.0,
+            "max_joint_risk": 0.0,
+            "fraction_splits_joint_risk_le_alpha": 1.0,
+            "mean_all_test_fast_joint_risk_baseline": 0.055,
+            "mean_routed_fast_fraction": 0.0,
+            "fraction_splits_with_any_fast_routed": 0.0,
+            "conditional_p_drop_given_fast_over_defined_splits": {
+              "defined_splits_count": 0,
+              "undefined_splits_routed_zero_fast_count": 200,
+              "mean": null,
+              "p95": null,
+              "note": "Conditional precision metric; undefined (excluded) on splits where 0 test items routed fast. Conformal bound applies to marginal joint rate above, not this conditional rate."
+            },
+            "mean_q_hat_over_ready_calibrations": null,
+            "min_q_hat_over_ready_calibrations": null,
+            "max_q_hat_over_ready_calibrations": null
+          },
+          "0.1": {
+            "alpha": 0.1,
+            "min_cal_n_for_zero_drops_exact": 9,
+            "cal_half_meets_min_cal_n_for_zero_drops": true,
+            "ready_true_count": 200,
+            "ready_false_count": 0,
+            "ready_false_fraction": 0.0,
+            "mean_joint_risk": 0.0405,
+            "p95_joint_risk": 0.1,
+            "max_joint_risk": 0.1,
+            "fraction_splits_joint_risk_le_alpha": 1.0,
+            "mean_all_test_fast_joint_risk_baseline": 0.055,
+            "mean_routed_fast_fraction": 0.884,
+            "fraction_splits_with_any_fast_routed": 1.0,
+            "conditional_p_drop_given_fast_over_defined_splits": {
+              "defined_splits_count": 200,
+              "undefined_splits_routed_zero_fast_count": 0,
+              "mean": 0.041944444444444444,
+              "p95": 0.1111111111111111,
+              "note": "Conditional precision metric; undefined (excluded) on splits where 0 test items routed fast. Conformal bound applies to marginal joint rate above, not this conditional rate."
+            },
+            "mean_q_hat_over_ready_calibrations": 9.856595,
+            "min_q_hat_over_ready_calibrations": 6.3580000000000005,
+            "max_q_hat_over_ready_calibrations": 13.767000000000001
+          },
+          "0.2": {
+            "alpha": 0.2,
+            "min_cal_n_for_zero_drops_exact": 4,
+            "cal_half_meets_min_cal_n_for_zero_drops": true,
+            "ready_true_count": 200,
+            "ready_false_count": 0,
+            "ready_false_fraction": 0.0,
+            "mean_joint_risk": 0.0405,
+            "p95_joint_risk": 0.1,
+            "max_joint_risk": 0.1,
+            "fraction_splits_joint_risk_le_alpha": 1.0,
+            "mean_all_test_fast_joint_risk_baseline": 0.055,
+            "mean_routed_fast_fraction": 0.894,
+            "fraction_splits_with_any_fast_routed": 1.0,
+            "conditional_p_drop_given_fast_over_defined_splits": {
+              "defined_splits_count": 200,
+              "undefined_splits_routed_zero_fast_count": 0,
+              "mean": 0.041944444444444444,
+              "p95": 0.1111111111111111,
+              "note": "Conditional precision metric; undefined (excluded) on splits where 0 test items routed fast. Conformal bound applies to marginal joint rate above, not this conditional rate."
+            },
+            "mean_q_hat_over_ready_calibrations": 10.863235000000001,
+            "min_q_hat_over_ready_calibrations": 6.3580000000000005,
+            "max_q_hat_over_ready_calibrations": 13.767000000000001
+          }
+        },
+        "score_label_association": {
+          "pearson_corr_score_vs_quality_dropped": 0.21801024595197085,
+          "mean_score_when_dropped": 8.481,
+          "mean_score_when_not_dropped": 6.419842105263158,
+          "overall_marginal_drop_fraction": 0.05
+        }
+      }
+    }
+  },
+  "exact_minimum_calibration_n_for_zero_drops": {
+    "0.05": 19,
+    "0.1": 9,
+    "0.2": 4
+  },
+  "trajectory_prefix_replay": {
+    "corpus_root_basename": "replay-data",
+    "live_routing_sha256": "70a1e572bfe3658420ffa286cf21e6c7d1b2842b2b749694780d7af829d54acd",
+    "allowed_banks_count_after_removing_private_prefix_banks": 16,
+    "allowed_banks_list": [
+      "all",
+      "chrono09",
+      "cuwarm1",
+      "detail09",
+      "detail09early",
+      "fusion09",
+      "fusion09early",
+      "ground09",
+      "ground09early",
+      "poke",
+      "portable",
+      "python09",
+      "r11",
+      "reason09",
+      "route",
+      "switch"
+    ],
+    "live_py_bank_value": "poke",
+    "allowed_banks_never_contains_control": true,
+    "trajectory_loading": {
+      "staged_traj_files_total_found_in_corpus": 1313,
+      "unreadable_json_files": 0,
+      "unreadable_details": [],
+      "trajectories_with_ge1_model_prefix_replayed": 1300,
+      "total_model_request_prefixes_replayed": 51526,
+      "per_source_directory": {
+        "dev5/swe-pilot1": {
+          "source_label": "dev5/swe-pilot1",
+          "staged_traj_json_files_found": 1,
+          "unreadable_files": 0,
+          "traj_with_ge1_model_request_prefix": 1,
+          "traj_with_zero_model_request_prefix": 0,
+          "zero_prefix_exit_status_hist": {},
+          "total_model_request_prefixes": 7
+        },
+        "dev5/swe-planB-optA-w3-c32k-t07": {
+          "source_label": "dev5/swe-planB-optA-w3-c32k-t07",
+          "staged_traj_json_files_found": 313,
+          "unreadable_files": 0,
+          "traj_with_ge1_model_request_prefix": 305,
+          "traj_with_zero_model_request_prefix": 8,
+          "zero_prefix_exit_status_hist": {
+            "RepeatedFormatError": 8
+          },
+          "total_model_request_prefixes": 13181
+        },
+        "dev5/swe-runs__best_nothink_v1_slice": {
+          "source_label": "dev5/swe-runs__best_nothink_v1_slice",
+          "staged_traj_json_files_found": 5,
+          "unreadable_files": 0,
+          "traj_with_ge1_model_request_prefix": 0,
+          "traj_with_zero_model_request_prefix": 5,
+          "zero_prefix_exit_status_hist": {
+            "RuntimeError": 5
+          },
+          "total_model_request_prefixes": 0
+        },
+        "dev5/swe-runs__best_nothink_v2_slice": {
+          "source_label": "dev5/swe-runs__best_nothink_v2_slice",
+          "staged_traj_json_files_found": 200,
+          "unreadable_files": 0,
+          "traj_with_ge1_model_request_prefix": 200,
+          "traj_with_zero_model_request_prefix": 0,
+          "zero_prefix_exit_status_hist": {},
+          "total_model_request_prefixes": 10524
+        },
+        "dev5/swe-runs__fair250_nothink_h2": {
+          "source_label": "dev5/swe-runs__fair250_nothink_h2",
+          "staged_traj_json_files_found": 6,
+          "unreadable_files": 0,
+          "traj_with_ge1_model_request_prefix": 6,
+          "traj_with_zero_model_request_prefix": 0,
+          "zero_prefix_exit_status_hist": {},
+          "total_model_request_prefixes": 101
+        },
+        "dev5/swe-verified-run-half2": {
+          "source_label": "dev5/swe-verified-run-half2",
+          "staged_traj_json_files_found": 9,
+          "unreadable_files": 0,
+          "traj_with_ge1_model_request_prefix": 9,
+          "traj_with_zero_model_request_prefix": 0,
+          "zero_prefix_exit_status_hist": {},
+          "total_model_request_prefixes": 199
+        },
+        "dev5/swe-verified-run1": {
+          "source_label": "dev5/swe-verified-run1",
+          "staged_traj_json_files_found": 57,
+          "unreadable_files": 0,
+          "traj_with_ge1_model_request_prefix": 57,
+          "traj_with_zero_model_request_prefix": 0,
+          "zero_prefix_exit_status_hist": {},
+          "total_model_request_prefixes": 1115
+        },
+        "lxc125/fair250_nothink_h2": {
+          "source_label": "lxc125/fair250_nothink_h2",
+          "staged_traj_json_files_found": 14,
+          "unreadable_files": 0,
+          "traj_with_ge1_model_request_prefix": 14,
+          "traj_with_zero_model_request_prefix": 0,
+          "zero_prefix_exit_status_hist": {},
+          "total_model_request_prefixes": 403
+        },
+        "vm100/best_nothink_v2_slice": {
+          "source_label": "vm100/best_nothink_v2_slice",
+          "staged_traj_json_files_found": 300,
+          "unreadable_files": 0,
+          "traj_with_ge1_model_request_prefix": 300,
+          "traj_with_zero_model_request_prefix": 0,
+          "zero_prefix_exit_status_hist": {},
+          "total_model_request_prefixes": 15108
+        },
+        "vm100/best_think_v1_slice_H1": {
+          "source_label": "vm100/best_think_v1_slice_H1",
+          "staged_traj_json_files_found": 253,
+          "unreadable_files": 0,
+          "traj_with_ge1_model_request_prefix": 253,
+          "traj_with_zero_model_request_prefix": 0,
+          "zero_prefix_exit_status_hist": {},
+          "total_model_request_prefixes": 6871
+        },
+        "vm100/best_think_v1_slice_H2vm": {
+          "source_label": "vm100/best_think_v1_slice_H2vm",
+          "staged_traj_json_files_found": 125,
+          "unreadable_files": 0,
+          "traj_with_ge1_model_request_prefix": 125,
+          "traj_with_zero_model_request_prefix": 0,
+          "zero_prefix_exit_status_hist": {},
+          "total_model_request_prefixes": 3139
+        },
+        "vm100/fair250_nothink_h1": {
+          "source_label": "vm100/fair250_nothink_h1",
+          "staged_traj_json_files_found": 30,
+          "unreadable_files": 0,
+          "traj_with_ge1_model_request_prefix": 30,
+          "traj_with_zero_model_request_prefix": 0,
+          "zero_prefix_exit_status_hist": {},
+          "total_model_request_prefixes": 878
+        }
+      }
+    },
+    "prefix_extraction_rule": "all indices i where messages[i].role == 'assistant' and i >= 1; prefix = messages[:i] (model request before that assistant generation)",
+    "session_and_clock_assumptions": "session_key = unique trajectory id (source/run/iid), tenant_id = source/run; fake offline monotonic clock advances 1.0s per model turn; predicted_output_tokens=1024 default, kv_rehydration_penalty_tokens_equiv=1500.0, hysteresis_margin=0.15, cooldown_after_switch_s=20.0 (RouterConfig defaults except banks mapped to live PY_BANK and r11)",
+    "full_kv_conformal_calibration_source": {
+      "source": "paired_primary_non_empty.json (real official Docker grades paired by instance_id, non-empty policy)",
+      "n_paired_total": 147,
+      "calibration_half_n": 73,
+      "held_out_test_half_n": 74,
+      "split_rule": "random.Random(20261227 * 1000).shuffle(indices), first N//2 for calibration",
+      "alpha": 0.05,
+      "q_hat": 5.32,
+      "ready": true,
+      "unbounded": false,
+      "empirical_risk": 0.0273972602739726,
+      "score_formula_matched_to_router": "router non_conformity_score_fn extracts first user message of trajectory prefix and computes len(text)/1000.0 — exact same formula as paired calibration scores"
+    },
+    "live_baseline_exact": {
+      "baseline_live_choose": {
+        "n_traj": 1300,
+        "n_flip_traj": 0,
+        "n_flip_traj_fraction": 0.0,
+        "consecutive_turn_pairs": 50226,
+        "turn_switches": 0,
+        "turn_switch_rate": 0.0,
+        "same_bank_consecutive_pairs": 50226,
+        "cross_bank_turn_switches": 0,
+        "same_bank_reusable_prefix_chars": 2473981525,
+        "same_bank_mean_shared_leading_chars": 49256.98891012623,
+        "same_bank_mean_cold_prefill_fraction_1_minus_common_over_len": 0.04113574355095297,
+        "cross_bank_common_leading_chars_unreusable_due_to_bank_change": 0,
+        "cross_bank_mean_shared_leading_chars": null,
+        "cross_bank_mean_cold_prefill_fraction_1_minus_common_over_len": null,
+        "cross_bank_cold_prefill_chars": 0,
+        "initial_turn_cold_prompt_chars": 8273563,
+        "total_noninitial_prompt_chars": 2533778026,
+        "bank_keyed_cold_prefill_char_fraction_all_noninitial_turns": 0.023599739356173578,
+        "brief_common_prefix_only_cold_char_fraction_all_noninitial_turns": 0.023599739356173578,
+        "approx_cold_prefill_tokens_char_div_4_estimate_only": 14949125.25,
+        "token_estimate_disclaimer": "Character counts are exact; token figures divide chars by 4 and are rough estimates, NOT tokenizer measurements. Offline char savings do not equal live wall-time speedup.",
+        "final_turn_bank_distribution": {
+          "poke": 1300
+        },
+        "all_returned_banks_in_allowed_banks": true,
+        "route_reason_histogram": {},
+        "by_source": {
+          "dev5/swe-pilot1": {
+            "n_traj": 1,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 6,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "dev5/swe-planB-optA-w3-c32k-t07": {
+            "n_traj": 305,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 12876,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "dev5/swe-runs__best_nothink_v2_slice": {
+            "n_traj": 200,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 10324,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "dev5/swe-runs__fair250_nothink_h2": {
+            "n_traj": 6,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 95,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "dev5/swe-verified-run-half2": {
+            "n_traj": 9,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 190,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "dev5/swe-verified-run1": {
+            "n_traj": 57,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 1058,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "lxc125/fair250_nothink_h2": {
+            "n_traj": 14,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 389,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "vm100/best_nothink_v2_slice": {
+            "n_traj": 300,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 14808,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "vm100/best_think_v1_slice_H1": {
+            "n_traj": 253,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 6618,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "vm100/best_think_v1_slice_H2vm": {
+            "n_traj": 125,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 3014,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "vm100/fair250_nothink_h1": {
+            "n_traj": 30,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 848,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          }
+        }
+      },
+      "sticky_router": {
+        "n_traj": 1300,
+        "n_flip_traj": 0,
+        "n_flip_traj_fraction": 0.0,
+        "consecutive_turn_pairs": 50226,
+        "turn_switches": 0,
+        "turn_switch_rate": 0.0,
+        "same_bank_consecutive_pairs": 50226,
+        "cross_bank_turn_switches": 0,
+        "same_bank_reusable_prefix_chars": 2473981525,
+        "same_bank_mean_shared_leading_chars": 49256.98891012623,
+        "same_bank_mean_cold_prefill_fraction_1_minus_common_over_len": 0.04113574355095297,
+        "cross_bank_common_leading_chars_unreusable_due_to_bank_change": 0,
+        "cross_bank_mean_shared_leading_chars": null,
+        "cross_bank_mean_cold_prefill_fraction_1_minus_common_over_len": null,
+        "cross_bank_cold_prefill_chars": 0,
+        "initial_turn_cold_prompt_chars": 8273563,
+        "total_noninitial_prompt_chars": 2533778026,
+        "bank_keyed_cold_prefill_char_fraction_all_noninitial_turns": 0.023599739356173578,
+        "brief_common_prefix_only_cold_char_fraction_all_noninitial_turns": 0.023599739356173578,
+        "approx_cold_prefill_tokens_char_div_4_estimate_only": 14949125.25,
+        "token_estimate_disclaimer": "Character counts are exact; token figures divide chars by 4 and are rough estimates, NOT tokenizer measurements. Offline char savings do not equal live wall-time speedup.",
+        "final_turn_bank_distribution": {
+          "poke": 1300
+        },
+        "all_returned_banks_in_allowed_banks": true,
+        "route_reason_histogram": {
+          "sticky_session_pin": 50226,
+          "sticky_initial_pin": 1300
+        },
+        "by_source": {
+          "dev5/swe-pilot1": {
+            "n_traj": 1,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 6,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "dev5/swe-planB-optA-w3-c32k-t07": {
+            "n_traj": 305,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 12876,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "dev5/swe-runs__best_nothink_v2_slice": {
+            "n_traj": 200,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 10324,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "dev5/swe-runs__fair250_nothink_h2": {
+            "n_traj": 6,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 95,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "dev5/swe-verified-run-half2": {
+            "n_traj": 9,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 190,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "dev5/swe-verified-run1": {
+            "n_traj": 57,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 1058,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "lxc125/fair250_nothink_h2": {
+            "n_traj": 14,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 389,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "vm100/best_nothink_v2_slice": {
+            "n_traj": 300,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 14808,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "vm100/best_think_v1_slice_H1": {
+            "n_traj": 253,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 6618,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "vm100/best_think_v1_slice_H2vm": {
+            "n_traj": 125,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 3014,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "vm100/fair250_nothink_h1": {
+            "n_traj": 30,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 848,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          }
+        }
+      },
+      "full_kv_conformal_router": {
+        "n_traj": 1300,
+        "n_flip_traj": 226,
+        "n_flip_traj_fraction": 0.17384615384615384,
+        "consecutive_turn_pairs": 50226,
+        "turn_switches": 226,
+        "turn_switch_rate": 0.00449966152988492,
+        "same_bank_consecutive_pairs": 50000,
+        "cross_bank_turn_switches": 226,
+        "same_bank_reusable_prefix_chars": 2466166556,
+        "same_bank_mean_shared_leading_chars": 49323.33112,
+        "same_bank_mean_cold_prefill_fraction_1_minus_common_over_len": 0.04119346615516698,
+        "cross_bank_common_leading_chars_unreusable_due_to_bank_change": 7814969,
+        "cross_bank_mean_shared_leading_chars": 34579.508849557526,
+        "cross_bank_mean_cold_prefill_fraction_1_minus_common_over_len": 0.028365255892996693,
+        "cross_bank_cold_prefill_chars": 8035210,
+        "initial_turn_cold_prompt_chars": 8273563,
+        "total_noninitial_prompt_chars": 2533778026,
+        "bank_keyed_cold_prefill_char_fraction_all_noninitial_turns": 0.026684054130320253,
+        "brief_common_prefix_only_cold_char_fraction_all_noninitial_turns": 0.023599739356173578,
+        "approx_cold_prefill_tokens_char_div_4_estimate_only": 16902867.5,
+        "token_estimate_disclaimer": "Character counts are exact; token figures divide chars by 4 and are rough estimates, NOT tokenizer measurements. Offline char savings do not equal live wall-time speedup.",
+        "final_turn_bank_distribution": {
+          "poke": 226,
+          "r11": 1074
+        },
+        "all_returned_banks_in_allowed_banks": true,
+        "route_reason_histogram": {
+          "sticky_hold_frontier_conformal_risk": 34928,
+          "sticky_hold_already_fast": 8636,
+          "sticky_hold_cooldown": 5704,
+          "frontier_conformal_risk": 857,
+          "sticky_hold_frontier_kv_rehydration_exceeds_savings": 732,
+          "frontier_kv_rehydration_exceeds_savings": 443,
+          "kv_conformal_switch_to_fast": 226
+        },
+        "by_source": {
+          "dev5/swe-pilot1": {
+            "n_traj": 1,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 6,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "dev5/swe-planB-optA-w3-c32k-t07": {
+            "n_traj": 305,
+            "n_flip_traj": 42,
+            "turn_switches": 42,
+            "consecutive_turn_pairs": 12876,
+            "turn_switch_rate": 0.0032618825722274,
+            "cross_bank_cold_prefill_chars": 1469869
+          },
+          "dev5/swe-runs__best_nothink_v2_slice": {
+            "n_traj": 200,
+            "n_flip_traj": 48,
+            "turn_switches": 48,
+            "consecutive_turn_pairs": 10324,
+            "turn_switch_rate": 0.004649360712901976,
+            "cross_bank_cold_prefill_chars": 1530770
+          },
+          "dev5/swe-runs__fair250_nothink_h2": {
+            "n_traj": 6,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 95,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "dev5/swe-verified-run-half2": {
+            "n_traj": 9,
+            "n_flip_traj": 1,
+            "turn_switches": 1,
+            "consecutive_turn_pairs": 190,
+            "turn_switch_rate": 0.005263157894736842,
+            "cross_bank_cold_prefill_chars": 25919
+          },
+          "dev5/swe-verified-run1": {
+            "n_traj": 57,
+            "n_flip_traj": 5,
+            "turn_switches": 5,
+            "consecutive_turn_pairs": 1058,
+            "turn_switch_rate": 0.004725897920604915,
+            "cross_bank_cold_prefill_chars": 177321
+          },
+          "lxc125/fair250_nothink_h2": {
+            "n_traj": 14,
+            "n_flip_traj": 1,
+            "turn_switches": 1,
+            "consecutive_turn_pairs": 389,
+            "turn_switch_rate": 0.002570694087403599,
+            "cross_bank_cold_prefill_chars": 24012
+          },
+          "vm100/best_nothink_v2_slice": {
+            "n_traj": 300,
+            "n_flip_traj": 69,
+            "turn_switches": 69,
+            "consecutive_turn_pairs": 14808,
+            "turn_switch_rate": 0.004659643435980551,
+            "cross_bank_cold_prefill_chars": 2660817
+          },
+          "vm100/best_think_v1_slice_H1": {
+            "n_traj": 253,
+            "n_flip_traj": 42,
+            "turn_switches": 42,
+            "consecutive_turn_pairs": 6618,
+            "turn_switch_rate": 0.006346328195829556,
+            "cross_bank_cold_prefill_chars": 1555037
+          },
+          "vm100/best_think_v1_slice_H2vm": {
+            "n_traj": 125,
+            "n_flip_traj": 15,
+            "turn_switches": 15,
+            "consecutive_turn_pairs": 3014,
+            "turn_switch_rate": 0.004976775049767751,
+            "cross_bank_cold_prefill_chars": 519501
+          },
+          "vm100/fair250_nothink_h1": {
+            "n_traj": 30,
+            "n_flip_traj": 3,
+            "turn_switches": 3,
+            "consecutive_turn_pairs": 848,
+            "turn_switch_rate": 0.003537735849056604,
+            "cross_bank_cold_prefill_chars": 71964
+          }
+        }
+      },
+      "baseline_live_choose_note": "Exact live choose() from read-only routing.py; measured on real mini-swe prefixes (already SWE-pinned in live router)."
+    },
+    "ablation_no_swe_pin": {
+      "warning": "DIAGNOSTIC ABLATION ONLY — NOT live routing.py choose(): live choose() already contains an is_swe_context -> PY_BANK pin so its real trajectory flip rate on these mini-swe trajectories is 0. This ablation disables only those 2 lines in an in-memory copy to measure cache-bust behavior of unpinned keyword routing on real prefixes.",
+      "ablation_replaced_block_occurrences": 1,
+      "ablation_baseline_choose": {
+        "n_traj": 1300,
+        "n_flip_traj": 36,
+        "n_flip_traj_fraction": 0.027692307692307693,
+        "consecutive_turn_pairs": 50226,
+        "turn_switches": 36,
+        "turn_switch_rate": 0.0007167602436984828,
+        "same_bank_consecutive_pairs": 50190,
+        "cross_bank_turn_switches": 36,
+        "same_bank_reusable_prefix_chars": 2471172070,
+        "same_bank_mean_shared_leading_chars": 49236.343295477185,
+        "same_bank_mean_cold_prefill_fraction_1_minus_common_over_len": 0.041120163573917234,
+        "cross_bank_common_leading_chars_unreusable_due_to_bank_change": 2809455,
+        "cross_bank_mean_shared_leading_chars": 78040.41666666667,
+        "cross_bank_mean_cold_prefill_fraction_1_minus_common_over_len": 0.0628568282016409,
+        "cross_bank_cold_prefill_chars": 2973103,
+        "initial_turn_cold_prompt_chars": 8273563,
+        "total_noninitial_prompt_chars": 2533778026,
+        "bank_keyed_cold_prefill_char_fraction_all_noninitial_turns": 0.02470854011581834,
+        "brief_common_prefix_only_cold_char_fraction_all_noninitial_turns": 0.023599739356173578,
+        "approx_cold_prefill_tokens_char_div_4_estimate_only": 15651489.0,
+        "token_estimate_disclaimer": "Character counts are exact; token figures divide chars by 4 and are rough estimates, NOT tokenizer measurements. Offline char savings do not equal live wall-time speedup.",
+        "final_turn_bank_distribution": {
+          "poke": 684,
+          "r11": 616
+        },
+        "all_returned_banks_in_allowed_banks": true,
+        "route_reason_histogram": {},
+        "by_source": {
+          "dev5/swe-pilot1": {
+            "n_traj": 1,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 6,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "dev5/swe-planB-optA-w3-c32k-t07": {
+            "n_traj": 305,
+            "n_flip_traj": 26,
+            "turn_switches": 26,
+            "consecutive_turn_pairs": 12876,
+            "turn_switch_rate": 0.002019260639950295,
+            "cross_bank_cold_prefill_chars": 2303321
+          },
+          "dev5/swe-runs__best_nothink_v2_slice": {
+            "n_traj": 200,
+            "n_flip_traj": 1,
+            "turn_switches": 1,
+            "consecutive_turn_pairs": 10324,
+            "turn_switch_rate": 9.686168151879117e-05,
+            "cross_bank_cold_prefill_chars": 74762
+          },
+          "dev5/swe-runs__fair250_nothink_h2": {
+            "n_traj": 6,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 95,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "dev5/swe-verified-run-half2": {
+            "n_traj": 9,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 190,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "dev5/swe-verified-run1": {
+            "n_traj": 57,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 1058,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "lxc125/fair250_nothink_h2": {
+            "n_traj": 14,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 389,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "vm100/best_nothink_v2_slice": {
+            "n_traj": 300,
+            "n_flip_traj": 2,
+            "turn_switches": 2,
+            "consecutive_turn_pairs": 14808,
+            "turn_switch_rate": 0.0001350621285791464,
+            "cross_bank_cold_prefill_chars": 129621
+          },
+          "vm100/best_think_v1_slice_H1": {
+            "n_traj": 253,
+            "n_flip_traj": 5,
+            "turn_switches": 5,
+            "consecutive_turn_pairs": 6618,
+            "turn_switch_rate": 0.0007555152614082804,
+            "cross_bank_cold_prefill_chars": 330046
+          },
+          "vm100/best_think_v1_slice_H2vm": {
+            "n_traj": 125,
+            "n_flip_traj": 2,
+            "turn_switches": 2,
+            "consecutive_turn_pairs": 3014,
+            "turn_switch_rate": 0.0006635700066357001,
+            "cross_bank_cold_prefill_chars": 135353
+          },
+          "vm100/fair250_nothink_h1": {
+            "n_traj": 30,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 848,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          }
+        }
+      },
+      "sticky_router": {
+        "n_traj": 1300,
+        "n_flip_traj": 0,
+        "n_flip_traj_fraction": 0.0,
+        "consecutive_turn_pairs": 50226,
+        "turn_switches": 0,
+        "turn_switch_rate": 0.0,
+        "same_bank_consecutive_pairs": 50226,
+        "cross_bank_turn_switches": 0,
+        "same_bank_reusable_prefix_chars": 2473981525,
+        "same_bank_mean_shared_leading_chars": 49256.98891012623,
+        "same_bank_mean_cold_prefill_fraction_1_minus_common_over_len": 0.04113574355095297,
+        "cross_bank_common_leading_chars_unreusable_due_to_bank_change": 0,
+        "cross_bank_mean_shared_leading_chars": null,
+        "cross_bank_mean_cold_prefill_fraction_1_minus_common_over_len": null,
+        "cross_bank_cold_prefill_chars": 0,
+        "initial_turn_cold_prompt_chars": 8273563,
+        "total_noninitial_prompt_chars": 2533778026,
+        "bank_keyed_cold_prefill_char_fraction_all_noninitial_turns": 0.023599739356173578,
+        "brief_common_prefix_only_cold_char_fraction_all_noninitial_turns": 0.023599739356173578,
+        "approx_cold_prefill_tokens_char_div_4_estimate_only": 14949125.25,
+        "token_estimate_disclaimer": "Character counts are exact; token figures divide chars by 4 and are rough estimates, NOT tokenizer measurements. Offline char savings do not equal live wall-time speedup.",
+        "final_turn_bank_distribution": {
+          "poke": 720,
+          "r11": 580
+        },
+        "all_returned_banks_in_allowed_banks": true,
+        "route_reason_histogram": {
+          "sticky_session_pin": 50226,
+          "sticky_initial_pin": 1300
+        },
+        "by_source": {
+          "dev5/swe-pilot1": {
+            "n_traj": 1,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 6,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "dev5/swe-planB-optA-w3-c32k-t07": {
+            "n_traj": 305,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 12876,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "dev5/swe-runs__best_nothink_v2_slice": {
+            "n_traj": 200,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 10324,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "dev5/swe-runs__fair250_nothink_h2": {
+            "n_traj": 6,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 95,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "dev5/swe-verified-run-half2": {
+            "n_traj": 9,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 190,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "dev5/swe-verified-run1": {
+            "n_traj": 57,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 1058,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "lxc125/fair250_nothink_h2": {
+            "n_traj": 14,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 389,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "vm100/best_nothink_v2_slice": {
+            "n_traj": 300,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 14808,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "vm100/best_think_v1_slice_H1": {
+            "n_traj": 253,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 6618,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "vm100/best_think_v1_slice_H2vm": {
+            "n_traj": 125,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 3014,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "vm100/fair250_nothink_h1": {
+            "n_traj": 30,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 848,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          }
+        }
+      },
+      "full_kv_conformal_router": {
+        "n_traj": 1300,
+        "n_flip_traj": 226,
+        "n_flip_traj_fraction": 0.17384615384615384,
+        "consecutive_turn_pairs": 50226,
+        "turn_switches": 226,
+        "turn_switch_rate": 0.00449966152988492,
+        "same_bank_consecutive_pairs": 50000,
+        "cross_bank_turn_switches": 226,
+        "same_bank_reusable_prefix_chars": 2466166556,
+        "same_bank_mean_shared_leading_chars": 49323.33112,
+        "same_bank_mean_cold_prefill_fraction_1_minus_common_over_len": 0.04119346615516698,
+        "cross_bank_common_leading_chars_unreusable_due_to_bank_change": 7814969,
+        "cross_bank_mean_shared_leading_chars": 34579.508849557526,
+        "cross_bank_mean_cold_prefill_fraction_1_minus_common_over_len": 0.028365255892996693,
+        "cross_bank_cold_prefill_chars": 8035210,
+        "initial_turn_cold_prompt_chars": 8273563,
+        "total_noninitial_prompt_chars": 2533778026,
+        "bank_keyed_cold_prefill_char_fraction_all_noninitial_turns": 0.026684054130320253,
+        "brief_common_prefix_only_cold_char_fraction_all_noninitial_turns": 0.023599739356173578,
+        "approx_cold_prefill_tokens_char_div_4_estimate_only": 16902867.5,
+        "token_estimate_disclaimer": "Character counts are exact; token figures divide chars by 4 and are rough estimates, NOT tokenizer measurements. Offline char savings do not equal live wall-time speedup.",
+        "final_turn_bank_distribution": {
+          "poke": 226,
+          "r11": 1074
+        },
+        "all_returned_banks_in_allowed_banks": true,
+        "route_reason_histogram": {
+          "sticky_hold_frontier_conformal_risk": 34928,
+          "sticky_hold_already_fast": 8636,
+          "sticky_hold_cooldown": 5704,
+          "frontier_conformal_risk": 857,
+          "sticky_hold_frontier_kv_rehydration_exceeds_savings": 732,
+          "frontier_kv_rehydration_exceeds_savings": 443,
+          "kv_conformal_switch_to_fast": 226
+        },
+        "by_source": {
+          "dev5/swe-pilot1": {
+            "n_traj": 1,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 6,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "dev5/swe-planB-optA-w3-c32k-t07": {
+            "n_traj": 305,
+            "n_flip_traj": 42,
+            "turn_switches": 42,
+            "consecutive_turn_pairs": 12876,
+            "turn_switch_rate": 0.0032618825722274,
+            "cross_bank_cold_prefill_chars": 1469869
+          },
+          "dev5/swe-runs__best_nothink_v2_slice": {
+            "n_traj": 200,
+            "n_flip_traj": 48,
+            "turn_switches": 48,
+            "consecutive_turn_pairs": 10324,
+            "turn_switch_rate": 0.004649360712901976,
+            "cross_bank_cold_prefill_chars": 1530770
+          },
+          "dev5/swe-runs__fair250_nothink_h2": {
+            "n_traj": 6,
+            "n_flip_traj": 0,
+            "turn_switches": 0,
+            "consecutive_turn_pairs": 95,
+            "turn_switch_rate": 0.0,
+            "cross_bank_cold_prefill_chars": 0
+          },
+          "dev5/swe-verified-run-half2": {
+            "n_traj": 9,
+            "n_flip_traj": 1,
+            "turn_switches": 1,
+            "consecutive_turn_pairs": 190,
+            "turn_switch_rate": 0.005263157894736842,
+            "cross_bank_cold_prefill_chars": 25919
+          },
+          "dev5/swe-verified-run1": {
+            "n_traj": 57,
+            "n_flip_traj": 5,
+            "turn_switches": 5,
+            "consecutive_turn_pairs": 1058,
+            "turn_switch_rate": 0.004725897920604915,
+            "cross_bank_cold_prefill_chars": 177321
+          },
+          "lxc125/fair250_nothink_h2": {
+            "n_traj": 14,
+            "n_flip_traj": 1,
+            "turn_switches": 1,
+            "consecutive_turn_pairs": 389,
+            "turn_switch_rate": 0.002570694087403599,
+            "cross_bank_cold_prefill_chars": 24012
+          },
+          "vm100/best_nothink_v2_slice": {
+            "n_traj": 300,
+            "n_flip_traj": 69,
+            "turn_switches": 69,
+            "consecutive_turn_pairs": 14808,
+            "turn_switch_rate": 0.004659643435980551,
+            "cross_bank_cold_prefill_chars": 2660817
+          },
+          "vm100/best_think_v1_slice_H1": {
+            "n_traj": 253,
+            "n_flip_traj": 42,
+            "turn_switches": 42,
+            "consecutive_turn_pairs": 6618,
+            "turn_switch_rate": 0.006346328195829556,
+            "cross_bank_cold_prefill_chars": 1555037
+          },
+          "vm100/best_think_v1_slice_H2vm": {
+            "n_traj": 125,
+            "n_flip_traj": 15,
+            "turn_switches": 15,
+            "consecutive_turn_pairs": 3014,
+            "turn_switch_rate": 0.004976775049767751,
+            "cross_bank_cold_prefill_chars": 519501
+          },
+          "vm100/fair250_nothink_h1": {
+            "n_traj": 30,
+            "n_flip_traj": 3,
+            "turn_switches": 3,
+            "consecutive_turn_pairs": 848,
+            "turn_switch_rate": 0.003537735849056604,
+            "cross_bank_cold_prefill_chars": 71964
+          }
+        }
+      }
+    }
+  }
+}
