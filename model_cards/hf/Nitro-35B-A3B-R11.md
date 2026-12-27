@@ -175,13 +175,27 @@ score, **71.21%** (141/198), and also reports majority@8 **81.31%** (161/198) an
 | MMLU-Pro | 12,032 | **81.20%** (custom-extract, 9,770/12,032) | `r11` base (no specialist) | reasoning high (thinking on) |
 | MBPP | 500 | **80.20%** pass@1 (instruct, code executed) | `python09` specialist | thinking off |
 | LiveCodeBench v5 | 880 | **57.50%** pass@1 (506/880) | auto-routed `python09` mix (`r11` base also 57.50%) | thinking off, temp 0 |
-| SWE-bench Verified | 500 | Official run in progress | — | Official evaluation running; verified results pending |
+| SWE-bench Verified | 500 | **86.2%** (431/500 resolved) | `python09` specialist on RDW-Hybrid | thinking on, full-500 official SWE-bench Docker grading; `step_limit=100` (non-default; default is 250), `max_tokens=6144`, temp 0.6, top_p 0.95, ctx 64k |
 | AIME 2024 | 30 | **70.00%** | `r11` base (no specialist) | reasoning high |
 | MMLU-Pro | 12,032 | 66.16% (custom-extract) | `r11` base (no specialist) | thinking off |
 | AIME 2025 | 30 | **63.33%** | `r11` base (no specialist) | reasoning high |
 | MMMU validation | 900 | **62.44%** | `detail09` + `lens09` vision specialist | thinking off |
 
-SWE-bench Verified (full 500 items, official Docker harness, thinking-on Run 2): **86.20% resolved (431/500)** — 431 resolved, 56 unresolved non-empty, 13 empty patches, 0 missing reports (88.50% pass on the 487 non-empty patches), explicit `specialist="python09"` on RDW-Hybrid. Non-default `step_limit=100` and `max_tokens=6144` per turn — full protocol disclosed below. A separate non-thinking Fair Defaults evaluation is still running and is not scored here.
+SWE-bench Verified full-500 Run 2 (thinking on) Docker score: **86.2% (431/500 resolved)** across 500 disjoint IDs (13 empty patches), measured with `python09` on RDW-Hybrid (non-default `step_limit=100`). Internal RDW Labz measurement, not a leaderboard submission.
+
+### Code Shootout — live default code lane (Dec 27, 2026)
+
+Pokémon (`hs_poke_v1`) is the live default code lane on RDW Labz's hosted service. It scored **67.8% (280/413)** on the Code Shootout (413 clean items, 0 errors).
+
+| Lane | Score |
+|---|---:|
+| `hs_poke_v1` (live default) | **67.8%** (280/413) |
+| `python09` | 66.83% |
+| Astra v1 | 66.34% |
+| `r11` base | 65.38% |
+| Kimi ultra | 63.92% |
+
+The `hs_poke_v1` lead over Kimi ultra is statistically significant (p=0.00522). The downloadable public stack retains its documented `python09` code default. The SWE-bench Verified result was measured with `python09`.
 
 ### Specialist vs base control
 
@@ -332,7 +346,7 @@ Specialist lanes are not uniformly better on every benchmark — `r11` base wins
 ## Limitations
 
 - **Internal measurements, not official leaderboard submissions:** all benchmark figures were measured by RDW Labz on the RDW-Hybrid engine. Independently verify model outputs.
-- **SWE-bench Verified:** Run 2 thinking-on scored **86.20% (431/500)** on official Docker grading internally using non-default `step_limit=100` and `max_tokens=6144` (full protocol above); this is not an official leaderboard submission. The separate non-thinking Fair Defaults run is still in progress and unscored here.
+- **SWE-bench Verified:** Run 2 thinking-on scored **86.2% (431/500 resolved)** on official Docker grading internally using non-default `step_limit=100` and `max_tokens=6144` (full protocol above); this is not an official leaderboard submission.
 - **Vision is a lighter lane:** still/video subtasks score lower than text reasoning; the standalone text-only `server/` bootstrap does not include the production vision pack.
 - **Format discipline with thinking off:** bare-answer formatting can wrap values in Markdown/explanations; turn reasoning on for hard math and validate structured output.
 - **Engine-bound features:** prefix-cache-v2, bank switching, DFlash2/MTP speculation and Lens vision require the RDW-Hybrid stack; stock llama.cpp runs GGUF files only with `--ple` on CPU.

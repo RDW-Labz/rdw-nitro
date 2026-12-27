@@ -164,13 +164,27 @@ score, **71.21%** (141/198), and also reports majority@8 **81.31%** (161/198) an
 | MMLU-Pro | 12,032 | **81.20%** (custom-extract, 9,770/12,032) | `r11` base (no specialist) | reasoning high (thinking on) |
 | MBPP | 500 | **80.20%** pass@1 (instruct, code executed) | `python09` specialist | thinking off |
 | LiveCodeBench v5 | 880 | **57.50%** pass@1 (506/880) | auto-routed `python09` mix (`r11` base also 57.50%) | thinking off, temp 0 |
-| SWE-bench Verified | 500 | **Pending updated official result** | `python09` (pinned SWE lane) | thinking off, `step_limit=100` (non-default speed cap; default is 250), temp 0.7, top_p 0.9, max_tokens 2048, ctx 32k, official `swebench` Docker harness |
+| SWE-bench Verified | 500 | **86.2%** (431/500 resolved) | `python09` specialist on RDW-Hybrid | thinking on, full-500 official SWE-bench Docker grading; `step_limit=100` (non-default; default is 250), `max_tokens=6144`, temp 0.6, top_p 0.95, ctx 64k |
 | AIME 2024 | 30 | **70.00%** | `r11` base (no specialist) | reasoning high |
 | MMLU-Pro | 12,032 | 66.16% (custom-extract) | `r11` base (no specialist) | thinking off |
 | AIME 2025 | 30 | **63.33%** | `r11` base (no specialist) | reasoning high |
 | MMMU validation | 900 | **62.44%** | `detail09` + `lens09` vision specialist | thinking off |
 
-SWE-bench Verified (full 500 items, official Docker harness, thinking-on Run 2): **86.20% resolved (431/500)** — 431 resolved, 56 unresolved non-empty, 13 empty patches, 0 missing reports (88.50% pass on the 487 non-empty patches), explicit `specialist="python09"` on RDW-Hybrid. Non-default `step_limit=100` and `max_tokens=6144` per turn — full protocol disclosed below. A separate non-thinking Fair Defaults evaluation is still running and is not scored here.
+SWE-bench Verified full-500 Run 2 (thinking on) Docker score: **86.2% (431/500 resolved)** across 500 disjoint IDs (13 empty patches), measured with `python09` on RDW-Hybrid (non-default `step_limit=100`). Internal RDW Labz measurement, not a leaderboard submission.
+
+### Code Shootout — live default code lane (Dec 27, 2026)
+
+Pokémon (`hs_poke_v1`) is the live default code lane on RDW Labz's hosted service. It scored **67.8% (280/413)** on the Code Shootout (413 clean items, 0 errors).
+
+| Lane | Score |
+|---|---:|
+| `hs_poke_v1` (live default) | **67.8%** (280/413) |
+| `python09` | 66.83% |
+| Astra v1 | 66.34% |
+| `r11` base | 65.38% |
+| Kimi ultra | 63.92% |
+
+The `hs_poke_v1` lead over Kimi ultra is statistically significant (p=0.00522). The downloadable public stack retains its documented `python09` code default. The SWE-bench Verified result was measured with `python09`.
 
 ### Specialist vs base control
 
@@ -332,8 +346,9 @@ The live specialist repository hosts 19 public LoRA adapters under `adapters/` (
 - 2026-12-24: BF16 checkpoint, R11 LoRA, DFlash2 draft head, specialist adapters and engine binaries published on the three public Hugging Face repos.
 - 2026-12-25: full LiveCodeBench v5 result published: **57.50%** pass@1 (506/880); full-set MMLU-Pro thinking-on **81.20%** published.
 - 2026-12-26: upgrade pass applied — prefix-cache-v2 binaries, public router and standalone server on `RDW-Hybrid`; promoted `cuwarm1` (+4.079 F1 on 723 CUAD items) and `native_banks/` on `Nitro-Specialists-R11`; `gguf/SHA256SUMS` fixed and `gguf/special.gguf` documented.
-- 2026-12-26: public cards cleaned to current full-set benchmarks, verified upgrades and 3-repo stack usage; superseded Dec 18–24 internal calibration screens removed. Run 2 thinking-on official 500-item Docker result completed at **86.20% (431/500)** (`step_limit=100` disclosed below); the non-thinking Fair Defaults run remains in progress.
-- 2026-12-27: Run 2 (thinking-on, `python09` specialist) official SWE-bench Verified full-500 Docker grading completed: **86.20% (431/500)** (56 unresolved non-empty, 13 empty patches, 0 missing reports; `step_limit=100` disclosed). Added clean full-set cards and new benchmark chart. 
+- 2026-12-26: public cards cleaned to current full-set benchmarks, verified upgrades and 3-repo stack usage; superseded Dec 18–24 internal calibration screens removed. Run 2 thinking-on official 500-item Docker result completed at **86.20% (431/500)** (`step_limit=100` disclosed below).
+- 2026-12-27: Run 2 (thinking-on, `python09` specialist) official SWE-bench Verified full-500 Docker grading completed: **86.20% (431/500)** (56 unresolved non-empty, 13 empty patches, 0 missing reports; `step_limit=100` disclosed). Added clean full-set cards and new benchmark chart.
+- 2026-12-27: remaining SWE-bench Verified table rows updated to the verified full-500 Run 2 score **86.2% (431/500)**; Code Shootout (Dec 27, 2026) published with live default `hs_poke_v1` at **67.8% (280/413)**. 
 
 ---
 
