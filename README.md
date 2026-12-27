@@ -10,6 +10,7 @@
 [![MMLU-Pro](https://img.shields.io/badge/MMLU--Pro-81.2%25-3fb950?style=flat-square)](#public-benchmark-results-full-sets)
 [![context](https://img.shields.io/badge/context-262%2C144-8b949e?style=flat-square)](#model-at-a-glance)
 [![upstream](https://img.shields.io/badge/upstream-Apache--2.0-6e7781?style=flat-square)](LICENSE-APACHE-2.0)
+[![SWE-bench Verified](https://img.shields.io/badge/SWE--bench%20Verified%20%28full%20500%29-86.20%25-3fb950?style=flat-square)](#swe-bench-verified--run-2-official-full-500-docker-result)
 
 **RDW-Nitro-35B-A3B (R11)** is RDW Labz's fine-tune of
 [Egzakta/Kvark-Sparkle-2.0-35B-A3B](https://huggingface.co/Egzakta/Kvark-Sparkle-2.0-35B-A3B)
@@ -120,7 +121,25 @@ tokenizer and processor files on the Hugging Face checkpoint.
 
 ---
 
+## SWE-bench Verified — Run 2 official full-500 Docker result
+
+**Score: 86.20% resolved (431 / 500)** on the official SWE-bench Verified 500-item set, graded with the official SWE-bench Docker test harness (`--timeout 1800`, exclusive grading runs).
+
+| Outcome | Count | Share of 500 |
+|---|---:|---:|
+| **Resolved** | **431** | **86.20%** |
+| Unresolved (non-empty patch, tests failed) | 56 | 11.20% |
+| Empty patch | 13 | 2.60% |
+| Missing report | 0 | 0.00% |
+| Pass rate on the 487 non-empty patches | 431/487 | **88.50%** |
+
+- **Model & serving:** Nitro R11 on the RDW-Hybrid native engine with explicit `specialist="python09"` pinned per trajectory (so bank swaps never changed mid-trajectory).
+- **Exact agent & decoding protocol (disclosed in full):** `enable_thinking=true`, `reasoning_budget_tokens=2048` per turn, `max_tokens=6144` per turn, `temperature=0.6`, `top_p=0.95`, `context_window=65536`, **`step_limit=100`** (non-default mini-swe step cap, below the 250 default). Official `swebench` Docker harness (`--timeout 1800`) on archon, disjoint per-instance accounting over all 500 official IDs (`graded_at` 2026-12-27T06:10:19Z).
+- **Status:** internal RDW Labz measurement, not an official SWE-bench leaderboard submission. Complete per-instance `resolved`/`unresolved`/`empty_patch` ID lists and protocol string: [`docs/benchmarks-2026-12-27/run2_full500_summary.json`](https://github.com/RDW-Labz/rdw-nitro/blob/main/docs/benchmarks-2026-12-27/run2_full500_summary.json).
+
 ## Public benchmark results (full sets)
+
+![RDW-Nitro verified benchmarks](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/resolve/main/assets/nitro-benchmarks-2026-12-27.png)
 
 Run 2026-12-24/25 on the RDW Hybrid / rdwqwen4 production serve (5090; MMLU-Pro thinking-on split
 across the 5090 and the 4090 replica; MMMU on the 4090 replica)
@@ -151,7 +170,7 @@ score, **71.21%** (141/198), and also reports majority@8 **81.31%** (161/198) an
 | AIME 2025 | 30 | **63.33%** | `r11` base (no specialist) | reasoning high |
 | MMMU validation | 900 | **62.44%** | `detail09` + `lens09` vision specialist | thinking off |
 
-SWE-bench Verified (full 500 items, official Docker harness): **evaluation in progress** — verified results will be published once the complete run finishes; no partial interim score is reported.
+SWE-bench Verified (full 500 items, official Docker harness, thinking-on Run 2): **86.20% resolved (431/500)** — 431 resolved, 56 unresolved non-empty, 13 empty patches, 0 missing reports (88.50% pass on the 487 non-empty patches), explicit `specialist="python09"` on RDW-Hybrid. Non-default `step_limit=100` and `max_tokens=6144` per turn — full protocol disclosed below. A separate non-thinking Fair Defaults evaluation is still running and is not scored here.
 
 ### Specialist vs base control
 
@@ -313,8 +332,8 @@ The live specialist repository hosts 19 public LoRA adapters under `adapters/` (
 - 2026-12-24: BF16 checkpoint, R11 LoRA, DFlash2 draft head, specialist adapters and engine binaries published on the three public Hugging Face repos.
 - 2026-12-25: full LiveCodeBench v5 result published: **57.50%** pass@1 (506/880); full-set MMLU-Pro thinking-on **81.20%** published.
 - 2026-12-26: upgrade pass applied — prefix-cache-v2 binaries, public router and standalone server on `RDW-Hybrid`; promoted `cuwarm1` (+4.079 F1 on 723 CUAD items) and `native_banks/` on `Nitro-Specialists-R11`; `gguf/SHA256SUMS` fixed and `gguf/special.gguf` documented.
-- 2026-12-26: public cards cleaned to current full-set benchmarks, verified upgrades and 3-repo stack usage; superseded Dec 18–24 internal calibration screens removed. SWE-bench Verified official 500-item Docker runs remain in progress and will be published when complete.
-
+- 2026-12-26: public cards cleaned to current full-set benchmarks, verified upgrades and 3-repo stack usage; superseded Dec 18–24 internal calibration screens removed. Run 2 thinking-on official 500-item Docker result completed at **86.20% (431/500)** (`step_limit=100` disclosed below); the non-thinking Fair Defaults run remains in progress.
+- 2026-12-27: Run 2 (thinking-on, `python09` specialist) official SWE-bench Verified full-500 Docker grading completed: **86.20% (431/500)** (56 unresolved non-empty, 13 empty patches, 0 missing reports; `step_limit=100` disclosed). Added clean full-set cards and new benchmark chart. 
 
 ---
 

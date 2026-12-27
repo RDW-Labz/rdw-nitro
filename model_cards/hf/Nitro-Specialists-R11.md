@@ -144,7 +144,7 @@ All figures below are internal RDW Labz measurements recomputed from saved raw r
 | **Native engine exclusive throughput (RTX 5090)** | stock `UD-Q4_K_M` on llama.cpp `b13712` (with external `--ple` shard on CPU): **216.22 tok/s** wall median | RDW-Hybrid native: **380.03 tok/s** non-stream wall median, **401.76 tok/s** stream decode after TTFT | Stack-vs-stack on one 5090 (~1.8× wall); MTP `--spec 2` historical peak **420.9 tok/s**. External 820 tok/s single-stream claim **not** matched |
 | **GPQA Diamond: base vs forced `all` (maj@8 control)** | `r11` base greedy **71.21%** / maj@8 **81.31%** | forced `all` greedy **75.25%** (149/198) / maj@8 **80.30%** | Greedy improves **+4.04 pp**, majority vote slightly lower (−1.01 pp) — base `r11` maj@8 remains the headline majority-vote row above |
 
-SWE-bench Verified (full 500 items, official Docker harness): **evaluation in progress** — verified results will be published once the complete run finishes; no partial interim score is reported.
+SWE-bench Verified (full 500 items, official Docker harness, thinking-on Run 2): **86.20% resolved (431/500)** — 431 resolved, 56 unresolved non-empty, 13 empty patches, 0 missing reports (88.50% pass on the 487 non-empty patches), explicit `specialist="python09"` on RDW-Hybrid. Non-default `step_limit=100` and `max_tokens=6144` per turn — full protocol disclosed below. A separate non-thinking Fair Defaults evaluation is still running and is not scored here.
 
 ---
 
@@ -184,7 +184,7 @@ These reference PEFT snippets load adapter weights only; lane numbers above were
 - Specialists require matching base model, projection ordering and scaling metadata (`layout.json`).
 - Stock llama.cpp, Ollama and LM Studio do not load native `banks` per request; use the 3-repo RDW-Hybrid stack for multi-lane routing.
 - Custom organization-specific LoRAs are not part of this public repository or `native_banks/`.
-- Official SWE-bench Verified full-500 results are pending the in-progress evaluation.
+- Run 2 thinking-on scored **86.20% (431/500)** on official Docker grading (non-default `step_limit=100`, see model card); a separate non-thinking Fair Defaults evaluation is still running.
 
 ---
 

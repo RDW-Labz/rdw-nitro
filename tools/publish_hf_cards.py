@@ -24,6 +24,7 @@ import urllib.request
 from pathlib import Path
 
 UPGRADE_PNG = ("upgrade-benchmarks-2026-12-26.png", "assets/upgrade-benchmarks-2026-12-26.png")
+NEW_PNG = ("nitro-benchmarks-2026-12-27.png", "assets/nitro-benchmarks-2026-12-27.png")
 REPOS = {
     "Nitro-35B-A3B-R11": (
         "model_cards/hf/Nitro-35B-A3B-R11.md",
@@ -34,6 +35,7 @@ REPOS = {
             ("public-benchmarks.gif", "assets/public-benchmarks.gif"),
             ("public-benchmarks.png", "assets/public-benchmarks.png"),
             UPGRADE_PNG,
+            NEW_PNG,
         ],
     ),
     "Nitro-Specialists-R11": (
@@ -41,6 +43,7 @@ REPOS = {
         [
             ("banner-specialists.gif", "assets/banner.gif"),
             UPGRADE_PNG,
+            NEW_PNG,
         ],
     ),
     "RDW-Hybrid": (
@@ -48,6 +51,7 @@ REPOS = {
         [
             ("banner-hybrid.gif", "assets/banner.gif"),
             UPGRADE_PNG,
+            NEW_PNG,
         ],
     ),
 }

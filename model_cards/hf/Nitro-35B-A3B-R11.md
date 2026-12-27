@@ -34,6 +34,7 @@ tags:
 [![MMLU-Pro](https://img.shields.io/badge/MMLU--Pro-81.2%25-3fb950?style=flat-square)](#public-benchmark-results-full-sets)
 [![context](https://img.shields.io/badge/context-262%2C144-8b949e?style=flat-square)](#model-details)
 [![upstream](https://img.shields.io/badge/upstream-Apache--2.0-6e7781?style=flat-square)](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/blob/main/LICENSE-APACHE-2.0)
+[![SWE-bench Verified](https://img.shields.io/badge/SWE--bench%20Verified%20%28full%20500%29-86.20%25-3fb950?style=flat-square)](#swe-bench-verified--run-2-official-full-500-docker-result)
 
 **RDW-Nitro-35B-A3B (R11)** is RDW Labz's fine-tune of
 [`Egzakta/Kvark-Sparkle-2.0-35B-A3B`](https://huggingface.co/Egzakta/Kvark-Sparkle-2.0-35B-A3B)
@@ -131,7 +132,25 @@ tokenizer and processor files in this repository.
 
 ---
 
+## SWE-bench Verified — Run 2 official full-500 Docker result
+
+**Score: 86.20% resolved (431 / 500)** on the official SWE-bench Verified 500-item set, graded with the official SWE-bench Docker test harness (`--timeout 1800`, exclusive grading runs).
+
+| Outcome | Count | Share of 500 |
+|---|---:|---:|
+| **Resolved** | **431** | **86.20%** |
+| Unresolved (non-empty patch, tests failed) | 56 | 11.20% |
+| Empty patch | 13 | 2.60% |
+| Missing report | 0 | 0.00% |
+| Pass rate on the 487 non-empty patches | 431/487 | **88.50%** |
+
+- **Model & serving:** Nitro R11 on the RDW-Hybrid native engine with explicit `specialist="python09"` pinned per trajectory (so bank swaps never changed mid-trajectory).
+- **Exact agent & decoding protocol (disclosed in full):** `enable_thinking=true`, `reasoning_budget_tokens=2048` per turn, `max_tokens=6144` per turn, `temperature=0.6`, `top_p=0.95`, `context_window=65536`, **`step_limit=100`** (non-default mini-swe step cap, below the 250 default). Official `swebench` Docker harness (`--timeout 1800`) on archon, disjoint per-instance accounting over all 500 official IDs (`graded_at` 2026-12-27T06:10:19Z).
+- **Status:** internal RDW Labz measurement, not an official SWE-bench leaderboard submission. Complete per-instance `resolved`/`unresolved`/`empty_patch` ID lists and protocol string: [`docs/benchmarks-2026-12-27/run2_full500_summary.json`](https://github.com/RDW-Labz/rdw-nitro/blob/main/docs/benchmarks-2026-12-27/run2_full500_summary.json).
+
 ## Public benchmark results (full sets)
+
+![RDW-Nitro verified benchmarks](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/resolve/main/assets/nitro-benchmarks-2026-12-27.png)
 
 Run 2026-12-24/25 on the RDW Hybrid / rdwqwen4 production serve (5090; MMLU-Pro thinking-on split
 across the 5090 and the 4090 replica; MMMU on the 4090 replica)
@@ -162,7 +181,7 @@ score, **71.21%** (141/198), and also reports majority@8 **81.31%** (161/198) an
 | AIME 2025 | 30 | **63.33%** | `r11` base (no specialist) | reasoning high |
 | MMMU validation | 900 | **62.44%** | `detail09` + `lens09` vision specialist | thinking off |
 
-SWE-bench Verified (full 500 items, official Docker harness): **evaluation in progress** — verified results will be published once the complete run finishes; no partial interim score is reported.
+SWE-bench Verified (full 500 items, official Docker harness, thinking-on Run 2): **86.20% resolved (431/500)** — 431 resolved, 56 unresolved non-empty, 13 empty patches, 0 missing reports (88.50% pass on the 487 non-empty patches), explicit `specialist="python09"` on RDW-Hybrid. Non-default `step_limit=100` and `max_tokens=6144` per turn — full protocol disclosed below. A separate non-thinking Fair Defaults evaluation is still running and is not scored here.
 
 ### Specialist vs base control
 
@@ -313,7 +332,7 @@ Specialist lanes are not uniformly better on every benchmark — `r11` base wins
 ## Limitations
 
 - **Internal measurements, not official leaderboard submissions:** all benchmark figures were measured by RDW Labz on the RDW-Hybrid engine. Independently verify model outputs.
-- **SWE-bench Verified:** official full-500 Docker evaluation is still in progress; no verified score is claimed yet.
+- **SWE-bench Verified:** Run 2 thinking-on scored **86.20% (431/500)** on official Docker grading internally using non-default `step_limit=100` and `max_tokens=6144` (full protocol above); this is not an official leaderboard submission. The separate non-thinking Fair Defaults run is still in progress and unscored here.
 - **Vision is a lighter lane:** still/video subtasks score lower than text reasoning; the standalone text-only `server/` bootstrap does not include the production vision pack.
 - **Format discipline with thinking off:** bare-answer formatting can wrap values in Markdown/explanations; turn reasoning on for hard math and validate structured output.
 - **Engine-bound features:** prefix-cache-v2, bank switching, DFlash2/MTP speculation and Lens vision require the RDW-Hybrid stack; stock llama.cpp runs GGUF files only with `--ple` on CPU.
