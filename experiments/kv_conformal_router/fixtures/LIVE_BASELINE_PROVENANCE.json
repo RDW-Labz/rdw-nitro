@@ -1,5 +1,0 @@
-{
-  "live_routing_sha256": "70a1e572bfe3658420ffa286cf21e6c7d1b2842b2b749694780d7af829d54acd",
-  "sanitized_fixture_sha256": "8f314567dc8e7ed2f5835913f782e8315424c62ede47ae001ca8f082e77ac180",
-  "sanitization": "Replaced only the private adapter bank literal on the COMPANY_BANK assignment line with python09 so the public GitHub repo never carries private-only bank names. Patch hunks do not touch that line and apply cleanly with git apply."
-}
