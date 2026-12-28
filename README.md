@@ -21,8 +21,17 @@ This repository is the public record: the evaluation numbers, licence and attrib
 and the artifact inventory. **Weights are not in this GitHub repository.** They are on Hugging Face:
 
 - [`RDWLabz/Nitro-35B-A3B-R11`](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11): R11 BF16 checkpoint (3 shards), R11 LoRA adapter (`adapter_r11/`), DFlash2 draft head (`dflash2/`), [GGUF builds](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/tree/main/gguf) and [NVFP4 build](https://huggingface.co/RDWLabz/Nitro-35B-A3B-R11/tree/main/nvfp4)
-- [`RDWLabz/Nitro-Specialists-R11`](https://huggingface.co/RDWLabz/Nitro-Specialists-R11): 20 specialist LoRA adapters under `adapters/` (incl. promoted `cuwarm1`) and prebuilt native engine banks under `native_banks/`
+- [`RDWLabz/Nitro-Specialists-R11`](https://huggingface.co/RDWLabz/Nitro-Specialists-R11): 19 public specialist LoRA adapters under `adapters/` (incl. promoted `cuwarm1`) and prebuilt native engine banks under `native_banks/`
 - [`RDWLabz/RDW-Hybrid`](https://huggingface.co/RDWLabz/RDW-Hybrid): prefix-cache-v2 compiled engine binaries under `bin/`, OpenAI server + public router under `server/`, and `setup_stack.py` / `run_stack.py`
+
+## Try Live Spaces
+
+| Space | What it does |
+|---|---|
+| [`RDWLabz/Nitro-Instant-App-Forge`](https://huggingface.co/spaces/RDWLabz/Nitro-Instant-App-Forge) | One-shot live HTML/Three.js apps & games powered by RDW-Nitro-35B-A3B |
+| [`RDWLabz/Nitro-Robot-Studio`](https://huggingface.co/spaces/RDWLabz/Nitro-Robot-Studio) | AI robot/drone architect with 3D viewer, BoM, and URDF/USD export |
+| [`RDWLabz/Nitro-Isaac-Sim-Copilot`](https://huggingface.co/spaces/RDWLabz/Nitro-Isaac-Sim-Copilot) | Natural language to URDF, OpenUSD, and NVIDIA Isaac Sim 5.1 scripts |
+| [`RDWLabz/Nitro-35B-A3B-Demo`](https://huggingface.co/spaces/RDWLabz/Nitro-35B-A3B-Demo) | Live chat demo for RDW-Nitro-35B-A3B |
 
 ## Recommended: run all 3 Nitro repos together (RDW-Hybrid full stack)
 
@@ -95,7 +104,7 @@ huggingface-cli download RDWLabz/RDW-Hybrid --local-dir RDW-Hybrid
 The three BF16 shards (`model-00001-of-00003.safetensors` … `model-00003-of-00003.safetensors`) are the merged R11 checkpoint.
 `adapter_r11/` is the R11 LoRA for the base model `Egzakta/Kvark-Sparkle-2.0-35B-A3B`; do not apply it on top of the merged checkpoint.
 `dflash2/` is the DFlash2 speculative draft head.
-`Nitro-Specialists-R11` stores 20 specialist adapters under `adapters/` plus native engine bank files under `native_banks/`.
+`Nitro-Specialists-R11` stores 19 public specialist adapters under `adapters/` plus native engine bank files under `native_banks/`.
 `RDW-Hybrid` stores `bin/rdw-cuda-sm120`, `bin/rdw-cuda-sm89` and `bin/rdw-sampled` (prefix-cache v2), `server/` (OpenAI server + public router) and the `setup_stack.py` / `run_stack.py` / `smoke_test.py` scripts.
 
 ```python
