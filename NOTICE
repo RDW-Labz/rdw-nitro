@@ -7,17 +7,9 @@ version of Qwen4-35B-A3B / Qwen4-35B-A3B-FP8 by the Qwen Team, Alibaba Group
 (Apache License 2.0).
 
 Changes made by RDW Labz:
-- LoRA-based fine-tune (rank 64, alpha 128) of the language trunk on
-  verifier-checked reasoning and tool traces collected for the RDW-Nitro line,
-  generated in part with DeepSeek-V4.1-Flash-1214 (DeepSeek, MIT License) as
-  teacher. Public task specialists (switch, route, portable, cuad) are
-  packaged as additional LoRA adapters.
-- A DFlash2 speculative draft head (Qwen4-35B-A3B-Dflash2, Apache License 2.0)
-  is paired with the model.
-- All other tensors — the 256 routed and 1 shared MoE experts per layer, the
-  routers, the 20.5B n-gram embedding table (layer 2), the hyper-connections,
-  the 27-layer vision encoder and the Multi-Token Prediction (MTP) head — are
-  carried from the base model.
+- RDW Labz modified the upstream model.
+- A speculative draft head (Qwen4-35B-A3B-Dflash2, Apache License 2.0) is
+  paired with the model.
 
 Upstream notices (from Kvark-Sparkle-2.0-35B-A3B):
 

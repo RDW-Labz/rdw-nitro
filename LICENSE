@@ -28,7 +28,7 @@ A separate paid commercial license from RDW, LLC is required if you or your orga
       managed or model-as-a-service offering, or otherwise monetizes access to the model itself
       (including API access, inference services or fine-tuning services), regardless of revenue.
 
-To obtain a commercial license, contact RDW, LLC at jmacluer@gmail.com.
+To obtain a commercial license, see https://rdwlabz.com/nitro.
 
 3. PERMITTED DISTRIBUTION
 
@@ -66,10 +66,10 @@ Evaluations are internal, self-reported measurements and are not guarantees of p
 
 The base model lineage is licensed under the Apache License, Version 2.0: Egzakta/Kvark-Sparkle-
 2.0-35B-A3B (Copyright 2026 Egzakta AI Lab / KVARK) and Qwen4-35B-A3B (Copyright 2026 the Qwen
-Team, Alibaba Group). The DFlash2 draft head is Qwen4-35B-A3B-Dflash2 (Apache-2.0). Training
-traces were generated in part using DeepSeek-V4.1-Flash-1214 (MIT). Nothing in this license
-limits the rights granted to you by Apache-2.0 for those upstream portions. A copy of Apache-2.0
-is included as LICENSE-APACHE-2.0 and the upstream notices are reproduced in NOTICE.
+Team, Alibaba Group). The paired speculative draft head is Qwen4-35B-A3B-Dflash2 (Apache-2.0).
+Nothing in this license limits the rights granted to you by Apache-2.0 for those upstream
+portions. A copy of Apache-2.0 is included as LICENSE-APACHE-2.0 and the upstream notices are
+reproduced in NOTICE.
 
 7. TERM AND TERMINATION
 
